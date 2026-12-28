@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>$(PRODUCT_BUNDLE_IDENTIFIER).transfer.*</string>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>beamover</string>
+			</array>
+		</dict>
+	</array>
+	<key>BeamOverAppGroup</key>
+	<string>$(BEAMOVER_APP_GROUP)</string>
+	<key>BeamOverKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)$(BEAMOVER_KEYCHAIN_GROUP)</string>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>INSendMessageIntent</string>
+	</array>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<key>UIFileSharingEnabled</key>
+	<true/>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_beamover._tcp</string>
+		<string>_beamover-peer._tcp</string>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>dev.hansholz.beamover.received-item</string>
+			<key>UTTypeDescription</key>
+			<string>Received with BeamOver</string>
+			<key>UTTypeConformsTo</key>
+			<array/>
+		</dict>
+	</array>
+</dict>
+</plist>

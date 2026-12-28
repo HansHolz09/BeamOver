@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- No App Sandbox: airportd asks the user before every association a sandboxed app requests
+	     (docs/TECHNICAL.md › macOS › Joining a network). So Developer ID, not the Mac App Store. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>$(BEAMOVER_APP_GROUP)</string>
+	</array>
+	<!-- Location makes CoreWLAN return network names. -->
+	<key>com.apple.security.personal-information.location</key>
+	<true/>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)$(BEAMOVER_KEYCHAIN_GROUP)</string>
+	</array>
+</dict>
+</plist>

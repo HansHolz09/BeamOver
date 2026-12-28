@@ -1,0 +1,307 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Name of BeamOver in the share sheet; keep “BeamOver” unless your script needs a transliteration",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name (the target's name, not shown to users): never translated",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "BeamOverMacShare"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "comment" : "Permission prompt for Bluetooth",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver findet Geräte in der Nähe über Bluetooth und sendet Texte direkt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver finds devices nearby over Bluetooth and sends texts directly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver encuentra dispositivos cercanos por Bluetooth y envía textos directamente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver trouve les appareils à proximité via le Bluetooth et envoie les textes directement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver trova i dispositivi nelle vicinanze tramite Bluetooth e invia i testi direttamente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOverはBluetoothで近くのデバイスを見つけ、テキストを直接送信します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver는 Bluetooth로 주변 기기를 찾고 텍스트를 바로 보냅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver vindt apparaten in de buurt via Bluetooth en verstuurt teksten direct."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver znajduje urządzenia w pobliżu przez Bluetooth i wysyła teksty bezpośrednio."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O BeamOver encontra dispositivos por perto via Bluetooth e envia textos diretamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver находит устройства поблизости по Bluetooth и отправляет тексты напрямую."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver, yakındaki cihazları Bluetooth üzerinden bulur ve metinleri doğrudan gönderir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver знаходить пристрої поблизу через Bluetooth і надсилає тексти напряму."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 通过蓝牙查找附近的设备，并直接发送文本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 會透過藍牙尋找附近的裝置，並直接傳送文字。"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Permission prompt for the local network",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver überträgt Dateien direkt über WLAN zum anderen Gerät und findet LocalSend-Geräte im selben Netzwerk."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver sends files directly over Wi-Fi to the other device and finds LocalSend devices on the same network."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver envía archivos directamente por Wi-Fi al otro dispositivo y encuentra dispositivos LocalSend en la misma red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver envoie les fichiers directement à l’autre appareil via le Wi-Fi et trouve les appareils LocalSend sur le même réseau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver invia i file direttamente all’altro dispositivo tramite Wi-Fi e trova i dispositivi LocalSend sulla stessa rete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOverはWi-Fiで相手のデバイスにファイルを直接送信し、同じネットワーク上のLocalSendデバイスを見つけます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver는 Wi-Fi로 상대 기기에 파일을 바로 보내고, 같은 네트워크에 있는 LocalSend 기기를 찾습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver verstuurt bestanden direct via wifi naar het andere apparaat en vindt LocalSend-apparaten op hetzelfde netwerk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver wysyła pliki bezpośrednio przez Wi-Fi do drugiego urządzenia i znajduje urządzenia LocalSend w tej samej sieci."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O BeamOver envia arquivos diretamente pelo Wi-Fi para o outro dispositivo e encontra dispositivos LocalSend na mesma rede."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver передает файлы напрямую на другое устройство по Wi-Fi и находит устройства LocalSend в той же сети."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver, dosyaları Wi-Fi üzerinden doğrudan diğer cihaza gönderir ve aynı ağdaki LocalSend cihazlarını bulur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver передає файли напряму на інший пристрій через Wi-Fi і знаходить пристрої LocalSend у тій самій мережі."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 通过无线局域网将文件直接发送到另一台设备，并查找同一网络中的 LocalSend 设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 會透過 Wi-Fi 將檔案直接傳送到另一部裝置，並尋找同一網路上的 LocalSend 裝置。"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

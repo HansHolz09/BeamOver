@@ -1,0 +1,468 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand names and fixed text: never translated. -->
+    <string name="app_name" translatable="false">BeamOver</string>
+    <string name="tile_label" translatable="false">BeamOver</string>
+    <string name="brand_localsend" translatable="false">LocalSend</string>
+    <string name="badge_android" translatable="false">Android</string>
+    <string name="badge_iphone" translatable="false">iPhone</string>
+
+    <!-- Entry in the Android share sheet and the text selection menu -->
+    <string name="share_label">Send with BeamOver</string>
+    <!-- Section title above the devices found nearby -->
+    <string name="section_nearby">Nearby</string>
+    <!-- Section title above the history of received texts and files -->
+    <string name="section_received">Received</string>
+    <string name="history_empty">Texts and files you receive appear here.</string>
+    <string name="a11y_resize_columns">Resize columns</string>
+    <!-- Deletes the whole history of received items -->
+    <string name="action_clear_all">Clear all</string>
+    <!-- Chip at the top: the name other devices see. %1$s = device name -->
+    <string name="visible_as">Visible as %1$s</string>
+    <string name="searching_title">Looking for devices …</string>
+    <string name="searching_hint">Open BeamOver on the other device.</string>
+    <string name="snack_write_text_first">Write or paste some text first</string>
+    <string name="snack_choose_files_first">Choose some files first</string>
+    <string name="snack_clipboard_empty">The clipboard is empty</string>
+    <!-- The clipboard holds something that is neither text nor a file -->
+    <string name="snack_clipboard_unsupported">BeamOver can\'t paste what is on the clipboard</string>
+    <string name="snack_drop_unsupported">BeamOver can only send files and text</string>
+    <plurals name="snack_folders_left_out">
+        <item quantity="one">%1$d folder was left out. Folders can\'t be sent.</item>
+        <item quantity="other">%1$d folders were left out. Folders can\'t be sent.</item>
+    </plurals>
+    <string name="drop_title">Drop to add</string>
+    <string name="drop_hint">Or drop it on a device to send it right away.</string>
+    <!-- A pasted or shared text is longer than BeamOver can send: only its beginning is in the editor -->
+    <string name="snack_text_cut">The text was too long and has been shortened</string>
+    <!-- Android's own file picker is missing or disabled -->
+    <string name="snack_no_picker">No app found to choose files</string>
+    <!-- Snackbar button that brings back what was just deleted or replaced -->
+    <string name="action_undo">Undo</string>
+    <!-- Snackbars (with Undo) after "Clear all" in the history, after deleting one entry, after clearing
+         the text being written, and after pasting or editing a received text replaced it -->
+    <string name="snack_history_cleared">History cleared</string>
+    <string name="snack_entry_deleted">Entry deleted</string>
+    <string name="snack_text_cleared">Text cleared</string>
+    <string name="snack_text_replaced">Text replaced</string>
+    <!-- Accessibility action on a device bubble. %1$s = device name -->
+    <string name="a11y_send_to">Send to %1$s</string>
+    <!-- Accessibility label of the badge on a device found via LocalSend -->
+    <string name="badge_localsend">LocalSend device</string>
+    <string name="badge_computer">Computer</string>
+    <string name="badge_tablet">Tablet</string>
+    <string name="action_cancel">Cancel</string>
+    <!-- Segmented switch: send a text -->
+    <string name="tab_text">Text</string>
+    <!-- Segmented switch: send files -->
+    <string name="tab_files">Files</string>
+    <!-- Segmented switch with the number of picked files -->
+    <string name="tab_files_count">Files (%1$d)</string>
+    <string name="composer_hint">Tap a device to send.</string>
+    <string name="editor_placeholder">Write or paste text …</string>
+    <!-- Button: pick photos and videos -->
+    <string name="action_photos">Photos</string>
+    <!-- Button: pick documents -->
+    <string name="action_files">Files</string>
+    <string name="format_bold">Bold</string>
+    <string name="format_italic">Italic</string>
+    <string name="format_underline">Underline</string>
+    <string name="format_strikethrough">Strikethrough</string>
+    <string name="format_bulleted_list">Bulleted list</string>
+    <string name="format_numbered_list">Numbered list</string>
+    <string name="action_paste">Paste from clipboard</string>
+    <!-- Clears the text editor -->
+    <string name="action_clear">Clear</string>
+    <string name="files_none">No files chosen yet.</string>
+    <!-- Removes a picked file from the list -->
+    <string name="action_remove">Remove</string>
+    <!-- %1$s = total size, e.g. 12 MB -->
+    <string name="files_total">Total: %1$s</string>
+    <!-- Last row of a long list of chosen files, shows more of them when tapped -->
+    <plurals name="files_more">
+        <item quantity="one">%d more file</item>
+        <item quantity="other">%d more files</item>
+    </plurals>
+    <!-- Transfer progress: %1$s = bytes done, %2$s = total, e.g. 12 MB of 40 MB -->
+    <string name="stats_amount">%1$s of %2$s</string>
+    <!-- Time left of a transfer, %1$s = e.g. 5 sec -->
+    <string name="stats_time_left">%1$s left</string>
+    <!-- Transfer speed, %1$s = size per second, e.g. 8.2 MB -->
+    <string name="stats_speed">%1$s/s</string>
+    <!-- %1$s = sender, %2$s = file name or number of files, %3$s = size -->
+    <string name="incoming_asking">%1$s wants to send %2$s (%3$s)</string>
+    <!-- %1$s = sender, %2$s = file name or number of files -->
+    <string name="incoming_sending">%1$s is sending %2$s</string>
+    <!-- Six digits that both devices show, %1$s = e.g. 123 456 -->
+    <string name="check_code">Code %1$s</string>
+    <!-- Explains the code: nobody relays or reads the transfer -->
+    <string name="check_code_hint">Same code on both devices? Then nobody is in between.</string>
+    <!-- Instead of check_code_hint: a device that is not known has the same name as one that is -->
+    <string name="check_code_namesake">New device with a known name. Compare the code.</string>
+    <string name="action_decline">Decline</string>
+    <string name="action_accept">Accept</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_copy">Copy</string>
+    <!-- Copies a received text without its formatting -->
+    <string name="action_copy_plain">Without formatting</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_open">Open</string>
+    <string name="action_share">Share</string>
+    <!-- %1$s = sender -->
+    <string name="sheet_text_from">Text from %1$s</string>
+    <!-- Loads a received text into the editor to send it to another device -->
+    <string name="action_edit_and_send">Edit &amp; send on</string>
+    <string name="toast_copied">Copied</string>
+    <string name="toast_no_app">No app found to open this</string>
+    <!-- A received file was deleted or moved meanwhile -->
+    <string name="toast_file_gone">This file is no longer available</string>
+    <string name="toast_text_too_long">The text is too long to copy</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_device_name">Device name</string>
+    <string name="settings_device_name_hint">This is how other devices see you.</string>
+    <!-- %1$s = the device name set in Android -->
+    <string name="settings_use_system_name">Use system name (%1$s)</string>
+    <!-- Keep 'Material You' as is -->
+    <string name="settings_dynamic_color">Dynamic color (Material You)</string>
+    <string name="settings_dynamic_color_summary">Colors from your wallpaper instead of BeamOver’s colors</string>
+    <string name="settings_text_first">Text tab first</string>
+    <string name="settings_text_first_summary">The Text tab comes before Files and is open when BeamOver starts.</string>
+    <string name="settings_dust_effect">Dust animation</string>
+    <string name="settings_dust_effect_summary">Received cards turn to dust and fly into the history.</string>
+    <string name="settings_haptic_feedback">Haptic feedback</string>
+    <string name="settings_haptic_feedback_summary">BeamOver vibrates gently as you tap, send and receive.</string>
+    <string name="settings_localsend_compatible">Compatible with LocalSend</string>
+    <!-- “Nearby” is the section title section_nearby -->
+    <string name="settings_localsend_summary">LocalSend devices on the same Wi-Fi appear under “Nearby” and can send to BeamOver.</string>
+    <string name="settings_localsend_pin">PIN for receiving (optional)</string>
+    <string name="settings_localsend_pin_hint">LocalSend devices must enter it before they can send you anything.</string>
+    <!-- Below the LocalSend settings, while the official LocalSend app is installed. Port = network port -->
+    <string name="settings_localsend_app_installed">The LocalSend app is on this device too and keeps LocalSend’s usual port. Devices that only look there find that app, not BeamOver.</string>
+    <!-- Settings section about the Quick Settings tile -->
+    <string name="settings_quick_access">Quick access</string>
+    <!-- Use the system's name for Quick Settings -->
+    <string name="settings_tile_add">Add to Quick Settings</string>
+    <string name="settings_tile_summary">A tile that opens BeamOver with a swipe, visible and ready to receive.</string>
+    <string name="action_forget">Forget</string>
+    <string name="tile_added">BeamOver is now in Quick Settings</string>
+    <string name="tile_already_added">BeamOver is already in Quick Settings</string>
+    <string name="tile_failed">The tile couldn’t be added</string>
+    <string name="tile_subtitle">Open</string>
+    <!-- %1$s = device name -->
+    <string name="pin_title">PIN for %1$s</string>
+    <string name="pin_wrong">The PIN was wrong. Try again.</string>
+    <string name="pin_explanation">The device only accepts with its PIN. You’ll find it in the device’s LocalSend settings.</string>
+    <string name="pin_label">PIN</string>
+    <string name="action_send">Send</string>
+    <!-- Use Android's name of the 'Nearby devices' permission -->
+    <string name="ready_nearby_title">Nearby devices</string>
+    <!-- Use Android's name of the 'Nearby devices' permission -->
+    <string name="ready_nearby_text">BeamOver needs the “Nearby devices” permission to find other devices and send files over Wi-Fi.</string>
+    <!-- Use Android's names of the permission and of 'Permissions' in App info -->
+    <string name="ready_nearby_text_denied">BeamOver needs the “Nearby devices” permission to find other devices and send files over Wi-Fi. Allow it in the app settings under “Permissions”.</string>
+    <string name="ready_location_title">Location access</string>
+    <string name="ready_location_text">BeamOver needs location access because otherwise Android can’t find Bluetooth devices nearby.</string>
+    <!-- Use Android's name of 'Permissions' in App info -->
+    <string name="ready_location_text_denied">BeamOver needs location access because otherwise Android can’t find Bluetooth devices nearby. Allow it in the app settings under “Permissions”.</string>
+    <!-- Android 12 only. Use Android's name of 'Precise location' -->
+    <string name="ready_location_text_files">BeamOver needs precise location access because otherwise Android can’t open a hotspot for files.</string>
+    <!-- Use Android's name of 'Permissions' in App info -->
+    <string name="ready_location_text_files_denied">BeamOver needs precise location access because otherwise Android can’t open a hotspot for files. Allow it in the app settings under “Permissions”.</string>
+    <!-- Button that opens the app's system settings -->
+    <string name="action_open_settings">Settings</string>
+    <string name="action_allow">Allow</string>
+    <string name="ready_bluetooth_title">Bluetooth is off</string>
+    <string name="ready_bluetooth_text">Without Bluetooth, BeamOver only finds devices on the same Wi-Fi.</string>
+    <string name="action_turn_on">Turn on</string>
+    <string name="ready_location_off_title">Location is off</string>
+    <string name="ready_location_off_text_scan">Without location, Android can’t find devices nearby or open a hotspot for files.</string>
+    <string name="ready_location_off_text">Without location, Android can’t open a hotspot for files.</string>
+    <string name="ready_wifi_title">Wi-Fi is off</string>
+    <string name="ready_wifi_text">Texts and small files still go over Bluetooth, larger files need Wi-Fi.</string>
+    <string name="ready_wifi_text_no_bluetooth">Without Bluetooth and a local network, BeamOver can’t find any devices.</string>
+    <!-- Button that opens the Wi-Fi settings panel -->
+    <string name="action_wifi">Wi-Fi</string>
+    <!-- Notification channel name -->
+    <string name="notification_channel_transfers">Transfers</string>
+    <!-- Notification channel name: questions about offers, and texts, while BeamOver is not on screen -->
+    <string name="notification_channel_incoming">Incoming files and texts</string>
+    <string name="notification_localsend_title">LocalSend transfer in progress</string>
+    <string name="notification_localsend_text">BeamOver is transferring files over Wi-Fi.</string>
+    <string name="settings_receiving">Receiving</string>
+    <string name="settings_background_receive">Receive in the background</string>
+    <string name="settings_background_receive_summary">BeamOver stays reachable for nearby devices while it is closed. Android shows a notification for this.</string>
+    <!-- Row below, while Android shows no notifications of BeamOver -->
+    <string name="settings_notifications_off">Notifications are off</string>
+    <string name="settings_notifications_off_summary">While BeamOver is closed, you won’t see when someone wants to send you files or a text arrives.</string>
+    <string name="settings_auto_copy">Copy received items</string>
+    <string name="settings_auto_copy_summary">Everything you receive goes to the clipboard right away, also in the background.</string>
+    <string name="notification_channel_ready">Ready to receive</string>
+    <string name="notification_ready_title">Ready to receive</string>
+    <string name="notification_ready_text">Nearby devices can send you files and texts.</string>
+    <!-- Notification while files go out or come in. %1$s = device name -->
+    <string name="notification_sending_to">Sending to %1$s</string>
+    <string name="notification_receiving_from">Receiving from %1$s</string>
+    <!-- Notification title while several transfers run; the text lists the devices -->
+    <plurals name="notification_transfers">
+        <item quantity="one">%d transfer running</item>
+        <item quantity="other">%d transfers running</item>
+    </plurals>
+    <string name="state_connecting">Connecting …</string>
+    <string name="state_sending">Sending …</string>
+    <string name="state_receiving">Receiving …</string>
+    <string name="state_sent">Sent</string>
+    <string name="state_cancelling">Cancelling …</string>
+    <string name="state_cancelled">Cancelled</string>
+    <string name="state_failed">Failed</string>
+    <string name="state_timed_out">Timed out</string>
+    <string name="state_waiting_other_transfer">Waiting for another transfer …</string>
+    <string name="state_starting_hotspot">Starting hotspot …</string>
+    <!-- Wi-Fi Aware is a technology name -->
+    <string name="state_starting_aware">Starting Wi-Fi Aware …</string>
+    <!-- %1$s = device name -->
+    <string name="state_waiting_for">Waiting for %1$s …</string>
+    <!-- %1$s = device name -->
+    <string name="state_waiting_for_join">Waiting for %1$s to join the hotspot …</string>
+    <!-- %1$s = device name -->
+    <string name="state_peer_opens_hotspot">%1$s is opening a hotspot …</string>
+    <string name="state_connecting_aware">Connecting via Wi-Fi Aware …</string>
+    <string name="state_connecting_bluetooth">Connecting via Bluetooth …</string>
+    <!-- %1$s = device name; joining the hotspot it opened -->
+    <string name="state_joining_wifi_of">Connecting to %1$s’s Wi-Fi …</string>
+    <!-- %1$s = device name -->
+    <string name="state_connecting_to">Connecting to %1$s …</string>
+    <string name="state_bluetooth_dropped">Bluetooth disconnected, waiting a moment …</string>
+    <string name="state_waiting_for_answer">Waiting for your answer …</string>
+    <string name="state_switching_direct">Switching to a direct connection …</string>
+    <string name="state_trying_another_way">Trying another way …</string>
+    <string name="state_reconnecting">Connection interrupted, continuing …</string>
+    <!-- Downloads/BeamOver is a folder path, keep it -->
+    <string name="state_saved_downloads">Saved in Downloads/BeamOver</string>
+    <string name="state_pin_required">PIN required</string>
+    <string name="state_pin_wrong">Wrong PIN</string>
+    <!-- Route a running transfer takes -->
+    <string name="route_bluetooth">via Bluetooth</string>
+    <!-- Route a running transfer takes -->
+    <string name="route_bluetooth_slow">via Bluetooth (slow)</string>
+    <string name="failure_declined">Declined</string>
+    <string name="failure_cancelled_by_receiver">Cancelled by the receiver</string>
+    <string name="failure_cancelled_by_sender">Cancelled by the sender</string>
+    <string name="failure_connection_lost">Connection lost</string>
+    <string name="failure_busy">Busy with another transfer</string>
+    <string name="failure_no_direct_connection">No direct connection possible</string>
+    <string name="failure_wrong_device">This isn’t the device you chose.</string>
+    <!-- An iPhone's share sheet handed the transfer over to its BeamOver app -->
+    <string name="failure_continued_in_app">Continuing in the BeamOver app</string>
+    <string name="failure_files_mismatch">The files don’t match the offer</string>
+    <!-- A malformed request to send files -->
+    <string name="failure_invalid_offer">Invalid offer</string>
+    <string name="failure_invalid_file_list">Invalid file list</string>
+    <!-- A Bluetooth channel -->
+    <string name="failure_invalid_channel">Invalid channel</string>
+    <!-- A network address -->
+    <string name="failure_missing_address">Address missing</string>
+    <!-- A network port -->
+    <string name="failure_invalid_port">Invalid port</string>
+    <!-- A network address -->
+    <string name="failure_invalid_address">Invalid address</string>
+    <string name="failure_missing_wifi">Wi-Fi details missing</string>
+    <string name="failure_invalid_wifi">Invalid Wi-Fi network</string>
+    <string name="failure_invalid_wifi_password">Invalid Wi-Fi password</string>
+    <string name="failure_no_space">Not enough free space on the receiving device</string>
+    <string name="failure_not_saved">The receiving device couldn\'t save the files</string>
+    <string name="failure_too_many_files">Too many files at once</string>
+    <string name="error_generic">Error</string>
+    <!-- %1$s = device name -->
+    <string name="error_peer_not_responding">%1$s isn’t responding</string>
+    <string name="deadend_not_same_wifi">Not on the same Wi-Fi</string>
+    <string name="deadend_wifi_off">Wi-Fi is off – please turn it on</string>
+    <!-- %1$s = device name -->
+    <string name="deadend_peer_wifi_off">Wi-Fi is off on %1$s</string>
+    <!-- %1$s = device name -->
+    <string name="deadend_files_too_large">No Wi-Fi connection to %1$s possible, and the files are too large for Bluetooth</string>
+    <!-- %1$s = device name -->
+    <string name="deadend_no_connection">Can’t connect to %1$s</string>
+    <!-- Name for a received file whose name is empty or invalid -->
+    <string name="file_fallback_name">File</string>
+    <!-- %1$s = file name -->
+    <string name="error_file_lost">%1$s can no longer be read. Please choose it again.</string>
+    <string name="error_file_lost_generic">A file can no longer be read. Please choose it again.</string>
+    <string name="error_cannot_save">Can’t save</string>
+    <!-- %1$s = file name -->
+    <string name="error_file_changed">%1$s changed while it was being sent</string>
+    <string name="error_peer_not_connected">The other device didn’t connect</string>
+    <string name="error_peer_not_connected_bluetooth">The other device didn’t connect over Bluetooth</string>
+    <!-- %1$s = a short reason: tcp_reason_* -->
+    <string name="error_unreachable_on_wifi">Device not reachable over Wi-Fi (%1$s)</string>
+    <!-- Inserted into error_unreachable_on_wifi -->
+    <string name="tcp_reason_no_answer">no answer</string>
+    <!-- Inserted into error_unreachable_on_wifi -->
+    <string name="tcp_reason_timeout">timeout</string>
+    <!-- Inserted into error_unreachable_on_wifi -->
+    <string name="tcp_reason_refused">refused</string>
+    <!-- Inserted into error_unreachable_on_wifi -->
+    <string name="tcp_reason_no_connection">no connection</string>
+    <!-- Inserted into error_unreachable_on_wifi; a network route -->
+    <string name="tcp_reason_no_route">no route</string>
+    <string name="error_handshake_refused">Handshake refused</string>
+    <string name="error_receipt_not_confirmed">Receipt not confirmed</string>
+    <string name="error_no_wifi">No Wi-Fi</string>
+    <string name="error_no_aware">No Wi-Fi Aware</string>
+    <string name="error_aware_publish_failed">Wi-Fi Aware: publishing failed</string>
+    <string name="error_aware_publish_slow">Wi-Fi Aware: publishing takes too long</string>
+    <string name="error_aware_search_failed">Wi-Fi Aware: search failed</string>
+    <string name="error_aware_no_connection">Wi-Fi Aware: no connection</string>
+    <string name="error_aware_sender_not_found">Wi-Fi Aware: sender not found</string>
+    <string name="error_aware_unavailable">Wi-Fi Aware not available</string>
+    <string name="error_aware_not_responding">Wi-Fi Aware isn’t responding</string>
+    <string name="error_group_not_starting">The Wi-Fi Direct group doesn’t start</string>
+    <string name="error_direct_unsupported">Wi-Fi Direct isn’t supported on this device</string>
+    <string name="error_hotspot_unreadable">Can’t read the hotspot details</string>
+    <string name="error_no_direct">No Wi-Fi Direct</string>
+    <string name="error_direct_unavailable">Wi-Fi Direct not available</string>
+    <!-- %1$d = system error code -->
+    <string name="error_direct_failed">Wi-Fi Direct failed (%1$d)</string>
+    <!-- %1$s = system message -->
+    <string name="error_hotspot_not_allowed">Hotspot not allowed: %1$s</string>
+    <string name="error_hotspot_needs_location">The hotspot needs location – please turn on location</string>
+    <string name="error_hotspot_incompatible">Hotspot not possible – is the regular hotspot on?</string>
+    <string name="error_hotspot_disallowed">The hotspot is blocked on this device</string>
+    <string name="error_hotspot_no_channel">No free Wi-Fi channel</string>
+    <!-- %1$d = system error code -->
+    <string name="error_hotspot_failed">The hotspot couldn’t start (%1$d)</string>
+    <!-- %1$s = network name -->
+    <string name="error_wifi_5ghz_only">The Wi-Fi network “%1$s” uses 5 GHz, this device only 2.4 GHz</string>
+    <!-- %1$s = network name -->
+    <string name="error_wifi_out_of_range">Wi-Fi network “%1$s” not in range</string>
+    <!-- %1$s = network name -->
+    <string name="error_wifi_join_failed">Joining “%1$s” failed</string>
+    <!-- %1$s = network name -->
+    <string name="error_wifi_not_found">Wi-Fi network “%1$s” not found</string>
+    <string name="error_wifi_unavailable">Wi-Fi connection declined or not found</string>
+    <!-- The user dismissed the system's dialog to join a network -->
+    <string name="error_wifi_declined">Wi-Fi connection declined</string>
+    <string name="error_device_unreachable">Device not reachable</string>
+    <string name="error_bluetooth_connect_failed">Bluetooth connection failed</string>
+    <string name="error_beamover_not_running">BeamOver isn’t running on the device</string>
+    <!-- The details a device publishes over Bluetooth could not be read -->
+    <string name="error_peer_info_unreadable">Can’t read the device’s details</string>
+    <string name="error_disconnected">Disconnected</string>
+    <string name="error_not_connected">Not connected</string>
+    <string name="error_bluetooth_busy">Bluetooth is busy</string>
+    <string name="error_bluetooth_operation_refused">Bluetooth operation refused</string>
+    <!-- %1$d = Bluetooth status code -->
+    <string name="error_connection_failed_code">Connection failed (%1$d)</string>
+    <!-- Bluetooth services. %1$d = status code -->
+    <string name="error_services_not_found">Services not found (%1$d)</string>
+    <!-- %1$d = Bluetooth status code -->
+    <string name="error_read_failed">Reading failed (%1$d)</string>
+    <!-- %1$d = Bluetooth status code -->
+    <string name="error_write_failed">Writing failed (%1$d)</string>
+    <!-- Subscribing to Bluetooth notifications. %1$d = status code -->
+    <string name="error_subscribe_failed">Subscribing failed (%1$d)</string>
+    <string name="error_bluetooth_disconnected">Bluetooth connection lost</string>
+    <string name="error_bluetooth_off">Bluetooth is off</string>
+    <string name="error_send_failed">Sending failed</string>
+    <string name="ls_receive_failed">Receiving failed</string>
+    <!-- %1$s = device name -->
+    <string name="ls_peer_busy">%1$s is busy</string>
+    <string name="ls_too_many_pins">Too many wrong PINs</string>
+    <string name="ls_nothing_accepted">No file accepted</string>
+    <string name="ls_not_ready">LocalSend isn’t ready yet</string>
+    <string name="ls_not_on_wifi">Not on Wi-Fi</string>
+    <string name="ls_connection_failed">Connection failed</string>
+    <!-- %1$d = HTTP status code -->
+    <string name="ls_error_status">Error %1$d</string>
+    <!-- %1$s = file name, %2$d = HTTP status code -->
+    <string name="ls_file_not_saved">%1$s not saved (error %2$d)</string>
+    <!-- %1$s = file name -->
+    <string name="ls_checksum_mismatch">%1$s: checksum doesn’t match</string>
+    <!-- Number of files in a transfer -->
+    <plurals name="files_count">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <plurals name="error_files_lost">
+        <item quantity="one">%1$d file can no longer be read. Please choose it again.</item>
+        <item quantity="other">%1$d files can no longer be read. Please choose them again.</item>
+    </plurals>
+    <plurals name="files_sent">
+        <item quantity="one">%d file sent</item>
+        <item quantity="other">%d files sent</item>
+    </plurals>
+    <!-- Downloads/BeamOver is a folder path, keep it -->
+    <plurals name="files_saved_downloads">
+        <item quantity="one">%d file in Downloads/BeamOver</item>
+        <item quantity="other">%d files in Downloads/BeamOver</item>
+    </plurals>
+    <!-- The plural follows the total %2$d -->
+    <plurals name="ls_files_partially_saved">
+        <item quantity="one">%1$d of %2$d file saved</item>
+        <item quantity="other">%1$d of %2$d files saved</item>
+    </plurals>
+    <!-- The plural follows the total %2$d -->
+    <plurals name="ls_files_partially_sent">
+        <item quantity="one">%1$d of %2$d file sent</item>
+        <item quantity="other">%1$d of %2$d files sent</item>
+    </plurals>
+    <plurals name="error_connection_stalled">
+        <item quantity="one">Connection lost (no data for %d second)</item>
+        <item quantity="other">Connection lost (no data for %d seconds)</item>
+    </plurals>
+
+    <!-- Receiving rules -->
+    <string name="settings_this_device">This device</string>
+    <string name="settings_appearance_feedback">Appearance &amp; feedback</string>
+    <string name="settings_about">About</string>
+    <string name="receive_auto_accept">Accept automatically</string>
+    <string name="receive_auto_nobody">No one</string>
+    <string name="receive_auto_trusted">Trusted</string>
+    <string name="receive_auto_everyone">Everyone</string>
+    <string name="receive_everyone_for_now">Everyone for 10 minutes</string>
+    <string name="receive_everyone_for_now_summary">Then your choice above applies again.</string>
+    <string name="receive_everyone_active">Everyone can send</string>
+    <string name="receive_everyone_until">Until %1$s · %2$s left</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_stop_now">Stop now</string>
+    <string name="action_receiving_settings">Receiving settings</string>
+    <string name="action_back">Back</string>
+    <string name="a11y_everyone_left">Everyone can send files, %1$s left</string>
+    <string name="receive_unknown_devices">Unknown devices</string>
+    <string name="receive_unknown_ask">Ask</string>
+    <string name="receive_unknown_decline">Decline</string>
+    <string name="receive_ask_large">Ask before large files</string>
+    <string name="receive_ask_large_off">Off</string>
+    <string name="receive_devices">Devices</string>
+    <string name="receive_devices_none">None yet</string>
+    <string name="receive_summary_everyone">Files and texts from every device arrive right away, unless you’ve blocked it.</string>
+    <string name="receive_summary_trusted">Files from trusted devices arrive right away; you’re asked about all others.</string>
+    <string name="receive_summary_trusted_decline">Files from trusted devices arrive right away; you’re asked about other known devices.</string>
+    <string name="receive_summary_nobody">You’re asked before any files arrive.</string>
+    <string name="receive_summary_nobody_decline">You’re asked before files from known devices arrive.</string>
+    <string name="receive_summary_limit">Above %1$s, you’re always asked.</string>
+    <string name="receive_summary_texts">Texts arrive from every device you haven’t blocked.</string>
+    <string name="receive_summary_unknown_declined">Unknown devices are turned away, texts included.</string>
+    <string name="device_unnamed">Unnamed device</string>
+    <string name="device_rule_accept">Accept automatically</string>
+    <string name="device_rule_ask">Ask every time</string>
+    <string name="device_rule_block">Block</string>
+    <string name="devices_empty">No devices yet</string>
+    <string name="devices_explanation">Devices you accept files from or block appear here.</string>
+    <string name="devices_footer">Tap a device to change its rule. A removed device counts as new again.</string>
+    <string name="devices_forget_all">Forget all devices</string>
+    <string name="devices_forget_all_title">Forget all devices?</string>
+    <string name="devices_forget_all_text">BeamOver forgets all devices. They count as new devices again.</string>
+    <string name="snack_devices_forgotten">All devices forgotten</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_encrypted">Transfers are end-to-end encrypted</string>
+    <!-- At the end of the settings: opens the page with the licenses of the libraries in BeamOver -->
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="action_accept_once">Accept only this time</string>
+    <string name="action_block_device">Block %1$s</string>
+    <string name="a11y_more_answers">More options</string>
+    <string name="device_summary" translatable="false">%1$s · %2$s</string>
+    <plurals name="receive_devices_count">
+        <item quantity="one">%d device</item>
+        <item quantity="other">%d devices</item>
+    </plurals>
+</resources>

@@ -1,0 +1,777 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "The app's name; keep “BeamOver” unless your script needs a transliteration",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "The app's name; keep “BeamOver” unless your script needs a transliteration",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver"
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription" : {
+      "comment" : "Permission prompt for Bluetooth",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver findet Geräte in der Nähe über Bluetooth und sendet Texte direkt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver finds devices nearby over Bluetooth and sends texts directly."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver encuentra dispositivos cercanos por Bluetooth y envía textos directamente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver trouve les appareils à proximité via le Bluetooth et envoie les textes directement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver trova i dispositivi nelle vicinanze tramite Bluetooth e invia i testi direttamente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOverはBluetoothで近くのデバイスを見つけ、テキストを直接送信します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver는 Bluetooth로 주변 기기를 찾고 텍스트를 바로 보냅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver vindt apparaten in de buurt via Bluetooth en verstuurt teksten direct."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver znajduje urządzenia w pobliżu przez Bluetooth i wysyła teksty bezpośrednio."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O BeamOver encontra dispositivos por perto via Bluetooth e envia textos diretamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver находит устройства поблизости по Bluetooth и отправляет тексты напрямую."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver, yakındaki cihazları Bluetooth üzerinden bulur ve metinleri doğrudan gönderir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver знаходить пристрої поблизу через Bluetooth і надсилає тексти напряму."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 通过蓝牙查找附近的设备，并直接发送文本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 會透過藍牙尋找附近的裝置，並直接傳送文字。"
+          }
+        }
+      }
+    },
+    "NSDownloadsFolderUsageDescription" : {
+      "comment" : "macOS: received files are saved in ~/Downloads, which macOS guards; asked at the first receive",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver speichert empfangene Dateien in deinem Downloads-Ordner."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver saves the files you receive in your Downloads folder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver guarda los archivos que recibes en tu carpeta Descargas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver enregistre les fichiers que vous recevez dans votre dossier Téléchargements."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver salva i file che ricevi nella cartella Download."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOverは受信したファイルを“ダウンロード”フォルダに保存します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver는 받은 파일을 다운로드 폴더에 저장합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver bewaart de bestanden die je ontvangt in je map Downloads."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver zapisuje odebrane pliki w folderze Pobrane rzeczy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O BeamOver salva os arquivos que você recebe na sua pasta Downloads."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver сохраняет полученные файлы в папку «Загрузки»."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver, aldığınız dosyaları İndirilenler klasörünüze kaydeder."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver зберігає отримані файли в папці «Викачане»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 会将你收到的文件存储在“下载”文件夹中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 會將你收到的檔案儲存在「下載項目」檔案夾中。"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Permission prompt for the local network",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver überträgt Dateien direkt über WLAN zum anderen Gerät und findet LocalSend-Geräte im selben Netzwerk."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver sends files directly over Wi-Fi to the other device and finds LocalSend devices on the same network."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver envía archivos directamente por Wi-Fi al otro dispositivo y encuentra dispositivos LocalSend en la misma red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver envoie les fichiers directement à l’autre appareil via le Wi-Fi et trouve les appareils LocalSend sur le même réseau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver invia i file direttamente all’altro dispositivo tramite Wi-Fi e trova i dispositivi LocalSend sulla stessa rete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOverはWi-Fiで相手のデバイスにファイルを直接送信し、同じネットワーク上のLocalSendデバイスを見つけます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver는 Wi-Fi로 상대 기기에 파일을 바로 보내고, 같은 네트워크에 있는 LocalSend 기기를 찾습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver verstuurt bestanden direct via wifi naar het andere apparaat en vindt LocalSend-apparaten op hetzelfde netwerk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver wysyła pliki bezpośrednio przez Wi-Fi do drugiego urządzenia i znajduje urządzenia LocalSend w tej samej sieci."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O BeamOver envia arquivos diretamente pelo Wi-Fi para o outro dispositivo e encontra dispositivos LocalSend na mesma rede."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver передает файлы напрямую на другое устройство по Wi-Fi и находит устройства LocalSend в той же сети."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver, dosyaları Wi-Fi üzerinden doğrudan diğer cihaza gönderir ve aynı ağdaki LocalSend cihazlarını bulur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver передає файли напряму на інший пристрій через Wi-Fi і знаходить пристрої LocalSend у тій самій мережі."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 通过无线局域网将文件直接发送到另一台设备，并查找同一网络中的 LocalSend 设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 會透過 Wi-Fi 將檔案直接傳送到另一部裝置，並尋找同一網路上的 LocalSend 裝置。"
+          }
+        }
+      }
+    },
+    "NSLocationUsageDescription" : {
+      "comment" : "macOS: Location access is only needed to see Wi-Fi network names (CoreWLAN) when joining another device's network",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver nutzt deinen Standort nur, damit macOS die Namen von WLANs in der Nähe zeigt, um dem Netzwerk beizutreten, das ein anderes Gerät für eine Übertragung öffnet. Dein Standort wird nie gespeichert oder weitergegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver uses your location only so macOS shows it the names of nearby Wi-Fi networks, to join the network another device opens for a transfer. Your location is never stored or shared."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver usa tu ubicación solo para que macOS le muestre los nombres de las redes Wi-Fi cercanas y así unirse a la red que otro dispositivo abre para una transferencia. Tu ubicación nunca se guarda ni se comparte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver utilise votre position uniquement pour que macOS lui indique le nom des réseaux Wi-Fi à proximité, afin de rejoindre le réseau qu'un autre appareil ouvre pour un transfert. Votre position n'est jamais enregistrée ni partagée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver usa la tua posizione solo perché macOS gli mostri i nomi delle reti Wi-Fi vicine, per collegarsi alla rete che un altro dispositivo apre per un trasferimento. La tua posizione non viene mai salvata né condivisa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOverが位置情報を使うのは、macOSに付近のWi-Fiネットワーク名を表示させ、別のデバイスが転送用に開いたネットワークに接続するためだけです。位置情報が保存・共有されることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver는 macOS가 주변 Wi-Fi 네트워크 이름을 보여 주도록 하여 다른 기기가 전송을 위해 연 네트워크에 연결할 때만 위치를 사용합니다. 위치는 저장되거나 공유되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver gebruikt je locatie alleen zodat macOS de namen van wifinetwerken in de buurt toont, om verbinding te maken met het netwerk dat een ander apparaat voor een overdracht opent. Je locatie wordt nooit opgeslagen of gedeeld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver używa Twojej lokalizacji tylko po to, by macOS pokazywał nazwy pobliskich sieci Wi-Fi i można było dołączyć do sieci, którą inne urządzenie otwiera na potrzeby przesyłania. Twoja lokalizacja nigdy nie jest zapisywana ani udostępniana."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O BeamOver usa sua localização apenas para que o macOS mostre os nomes das redes Wi-Fi próximas, para entrar na rede que outro dispositivo abre para uma transferência. Sua localização nunca é armazenada nem compartilhada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver использует ваше местоположение только для того, чтобы macOS показывала названия ближайших сетей Wi-Fi и можно было подключиться к сети, которую другое устройство открывает для передачи. Ваше местоположение никогда не сохраняется и не передаётся."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver konumunu yalnızca macOS'in yakındaki Wi-Fi ağlarının adlarını göstermesi için kullanır; böylece başka bir cihazın aktarım için açtığı ağa katılabilir. Konumun asla kaydedilmez veya paylaşılmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver використовує ваше розташування лише для того, щоб macOS показувала назви мереж Wi-Fi поблизу й можна було приєднатися до мережі, яку інший пристрій відкриває для передавання. Ваше розташування ніколи не зберігається й не передається."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 仅在 macOS 需要显示附近无线局域网名称时使用你的位置，以便加入另一台设备为传输打开的网络。你的位置绝不会被存储或共享。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 只在 macOS 需要顯示附近 Wi-Fi 網路名稱時使用你的位置，以便加入另一台裝置為傳輸開啟的網路。你的位置絕不會被儲存或分享。"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription" : {
+      "comment" : "macOS: Location access is only needed to see Wi-Fi network names (CoreWLAN) when joining another device's network",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver nutzt deinen Standort nur, damit macOS die Namen von WLANs in der Nähe zeigt, um dem Netzwerk beizutreten, das ein anderes Gerät für eine Übertragung öffnet. Dein Standort wird nie gespeichert oder weitergegeben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver uses your location only so macOS shows it the names of nearby Wi-Fi networks, to join the network another device opens for a transfer. Your location is never stored or shared."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver usa tu ubicación solo para que macOS le muestre los nombres de las redes Wi-Fi cercanas y así unirse a la red que otro dispositivo abre para una transferencia. Tu ubicación nunca se guarda ni se comparte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver utilise votre position uniquement pour que macOS lui indique le nom des réseaux Wi-Fi à proximité, afin de rejoindre le réseau qu'un autre appareil ouvre pour un transfert. Votre position n'est jamais enregistrée ni partagée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver usa la tua posizione solo perché macOS gli mostri i nomi delle reti Wi-Fi vicine, per collegarsi alla rete che un altro dispositivo apre per un trasferimento. La tua posizione non viene mai salvata né condivisa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOverが位置情報を使うのは、macOSに付近のWi-Fiネットワーク名を表示させ、別のデバイスが転送用に開いたネットワークに接続するためだけです。位置情報が保存・共有されることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver는 macOS가 주변 Wi-Fi 네트워크 이름을 보여 주도록 하여 다른 기기가 전송을 위해 연 네트워크에 연결할 때만 위치를 사용합니다. 위치는 저장되거나 공유되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver gebruikt je locatie alleen zodat macOS de namen van wifinetwerken in de buurt toont, om verbinding te maken met het netwerk dat een ander apparaat voor een overdracht opent. Je locatie wordt nooit opgeslagen of gedeeld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver używa Twojej lokalizacji tylko po to, by macOS pokazywał nazwy pobliskich sieci Wi-Fi i można było dołączyć do sieci, którą inne urządzenie otwiera na potrzeby przesyłania. Twoja lokalizacja nigdy nie jest zapisywana ani udostępniana."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O BeamOver usa sua localização apenas para que o macOS mostre os nomes das redes Wi-Fi próximas, para entrar na rede que outro dispositivo abre para uma transferência. Sua localização nunca é armazenada nem compartilhada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver использует ваше местоположение только для того, чтобы macOS показывала названия ближайших сетей Wi-Fi и можно было подключиться к сети, которую другое устройство открывает для передачи. Ваше местоположение никогда не сохраняется и не передаётся."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver konumunu yalnızca macOS'in yakındaki Wi-Fi ağlarının adlarını göstermesi için kullanır; böylece başka bir cihazın aktarım için açtığı ağa katılabilir. Konumun asla kaydedilmez veya paylaşılmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver використовує ваше розташування лише для того, щоб macOS показувала назви мереж Wi-Fi поблизу й можна було приєднатися до мережі, яку інший пристрій відкриває для передавання. Ваше розташування ніколи не зберігається й не передається."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 仅在 macOS 需要显示附近无线局域网名称时使用你的位置，以便加入另一台设备为传输打开的网络。你的位置绝不会被存储或共享。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 只在 macOS 需要顯示附近 Wi-Fi 網路名稱時使用你的位置，以便加入另一台裝置為傳輸開啟的網路。你的位置絕不會被儲存或分享。"
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "comment" : "Permission prompt for the photo library",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver sendet die Fotos und Videos, die du auswählst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver sends the photos and videos you choose."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver envía las fotos y los vídeos que elijas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver envoie les photos et vidéos que vous choisissez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver invia le foto e i video che scegli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOverは選択した写真とビデオを送信します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver는 선택한 사진과 비디오를 보냅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver verstuurt de foto’s en video’s die je kiest."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver wysyła wybrane przez Ciebie zdjęcia i wideo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O BeamOver envia as fotos e os vídeos que você escolher."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver отправляет выбранные вами фото и видео."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver, seçtiğiniz fotoğrafları ve videoları gönderir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver надсилає вибрані вами фото й відео."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 会发送你选择的照片和视频。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BeamOver 會傳送你選擇的照片和影片。"
+          }
+        }
+      }
+    },
+    "Received with BeamOver" : {
+
+    }
+  },
+  "version" : "1.0"
+}

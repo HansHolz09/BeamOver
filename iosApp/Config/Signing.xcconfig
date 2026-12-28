@@ -1,0 +1,27 @@
+// To build under your own Apple developer account, change the values here or, to keep them out of version control,
+// in `Signing.local.xcconfig` next to this file; nothing else in the project needs editing.
+
+DEVELOPMENT_TEAM = WS8R846J7Q
+
+// The app is `<prefix>`, the other targets add `.share`, `.controls` and `.uitests`.
+BEAMOVER_BUNDLE_ID_PREFIX = dev.hansholz.beamover
+
+BEAMOVER_APP_GROUP = group.$(BEAMOVER_BUNDLE_ID_PREFIX)
+
+// Without the team prefix, which Xcode adds.
+BEAMOVER_KEYCHAIN_GROUP = $(BEAMOVER_BUNDLE_ID_PREFIX).shared
+
+// Apple grants the multicast entitlement (for LocalSend discovery) on request. Once granted for both app ids, set this to YES:
+// app and share extension are then signed with the `*-Multicast.entitlements` files.
+BEAMOVER_MULTICAST = NO
+BEAMOVER_MULTICAST_SUFFIX_NO =
+BEAMOVER_MULTICAST_SUFFIX_YES = -Multicast
+
+// With YES, LocalSend senders can prove who they are, so "Accept automatically" applies to them too. That needs
+// `sec_protocol_options_set_peer_authentication_optional`, looked up at run time, which App Review may treat as non-public API.
+BEAMOVER_LOCALSEND_CLIENT_CERTS = NO
+BEAMOVER_LOCALSEND_CLIENT_CERTS_FLAG_NO =
+BEAMOVER_LOCALSEND_CLIENT_CERTS_FLAG_YES = BEAMOVER_LOCALSEND_CLIENT_CERTS
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) $(BEAMOVER_LOCALSEND_CLIENT_CERTS_FLAG_$(BEAMOVER_LOCALSEND_CLIENT_CERTS))
+
+#include? "Signing.local.xcconfig"

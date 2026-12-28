@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BeamOverAppGroup</key>
+	<string>$(BEAMOVER_APP_GROUP)</string>
+	<key>BeamOverKeychainGroup</key>
+	<string>$(AppIdentifierPrefix)$(BEAMOVER_KEYCHAIN_GROUP)</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>BeamOver finds devices nearby over Bluetooth and sends texts directly.</string>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionAttributes</key>
+		<dict>
+			<key>IntentsSupported</key>
+			<array>
+				<string>INSendMessageIntent</string>
+			</array>
+			<key>NSExtensionActivationRule</key>
+			<string>SUBQUERY(extensionItems, $item, SUBQUERY($item.attachments, $attachment, ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.item" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.content" OR ANY $attachment.registeredTypeIdentifiers UTI-CONFORMS-TO "public.url").@count &gt;= 1).@count &gt;= 1</string>
+		</dict>
+		<key>NSExtensionPointIdentifier</key>
+		<string>com.apple.share-services</string>
+		<key>NSExtensionPrincipalClass</key>
+		<string>$(PRODUCT_MODULE_NAME).ShareViewController</string>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>BeamOver sends files directly over Wi-Fi to the other device and finds LocalSend devices on the same network.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_beamover._tcp</string>
+		<string>_beamover-peer._tcp</string>
+	</array>
+</dict>
+</plist>

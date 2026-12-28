@@ -1,0 +1,4 @@
+<resources>
+    <!-- The tone of the screen (Theme.kt), so the splash screen passes into it. -->
+    <color name="screen">#E9EFED</color>
+</resources>

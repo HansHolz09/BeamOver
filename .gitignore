@@ -1,0 +1,47 @@
+# Gradle and Kotlin
+.gradle/
+.kotlin/
+build/
+local.properties
+*.hprof
+
+# Android
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+output-metadata.json
+# What Android Studio puts there when it exports a signed app
+androidApp/release/
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+iosApp/Config/Signing.local.xcconfig
+
+# Signing material (never commit keys or profiles)
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.fleet/
+.vscode/
+
+# macOS
+.DS_Store
+._*
