@@ -1,7 +1,7 @@
 <div align="center">
   <img width="112" src="docs/logo.svg" alt="">
   <h1>BeamOver</h1>
-  <h3>Android to iPhone. iPad to Mac. With or without Wi‑Fi around.</h3>
+  <h3>Android to iPhone. Mac to Android. With or without Wi‑Fi around.</h3>
   <p>Tap a device nearby, and your files and texts are on their way.<br>
   No account, no cloud, end-to-end encrypted.</p>
   <img src="docs/images/hero.png" alt="A Pixel phone sends three files to an iPhone. Behind them, BeamOver on a Mac and an iPad. Text: No shared Wi-Fi needed.">
