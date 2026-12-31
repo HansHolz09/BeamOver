@@ -44,7 +44,7 @@ class BeamOverService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         latestStart = startId
         try {
-            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(shown), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+            goForeground(shown)
         } catch (e: Exception) {
             // Android does not allow the start from the background, or Bluetooth permissions are missing.
             Log.w(TAG, "foreground service refused", e)
@@ -84,6 +84,8 @@ class BeamOverService : Service() {
                         return@collectLatest
                     }
                     isRunning = true
+                    // Still busy, e.g. taking down a network: not with the progress of a transfer that is over.
+                    if (!needed()) show(emptyList())
                 }
             }
     }
@@ -102,13 +104,29 @@ class BeamOverService : Service() {
             }
         }.distinctUntilChanged().conflate().collect { running ->
             if (running.isEmpty() && !engine.settings.backgroundReceive.value) return@collect
-            if (running != shown) {
-                shown = running
-                runCatching { getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification(running)) }
-            }
+            show(running)
             delay(500.milliseconds)
         }
     }
+
+    private fun show(running: List<Running>) {
+        if (running == shown) return
+        val sameId = idFor(running) == idFor(shown)
+        shown = running
+        runCatching {
+            if (sameId) getSystemService(NotificationManager::class.java)?.notify(idFor(running), notification(running))
+            else goForeground(running)
+        }.onFailure { Log.w(TAG, "notification", it) }
+    }
+
+    /**
+     * Another id takes the notification before it away. Under the same id it would stay for good, with its last progress,
+     * where the user turned the category of the next one off: Android then drops the update.
+     */
+    private fun goForeground(running: List<Running>) =
+        ServiceCompat.startForeground(this, idFor(running), notification(running), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+
+    private fun idFor(running: List<Running>) = if (running.isEmpty()) READY_ID else TRANSFERS_ID
 
     override fun onDestroy() {
         isRunning = false
@@ -204,7 +222,8 @@ class BeamOverService : Service() {
         private const val TAG = "BeamOver"
         private const val CHANNEL = "ready"
         private const val TRANSFERS_CHANNEL = "transfers"
-        private const val NOTIFICATION_ID = 7
+        private const val READY_ID = 7
+        private const val TRANSFERS_ID = 10
         private const val IDLE_MS = 2_000L
 
         @Volatile var isRunning = false
