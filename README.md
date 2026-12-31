@@ -29,6 +29,7 @@ You don't choose any of this. If a way fails, BeamOver takes the next one, and i
 
 - **Native everywhere**: Material 3 Expressive on Android, Liquid Glass on iPhone and iPad, a real Mac app with a menu bar window. Not one interface for all.
 - **From any app**: in the share menu on every platform, with drag and drop, and one tap away in Quick Settings or Control Center.
+- **Ready to paste**: if you like, BeamOver copies whatever arrives to the clipboard, on Android and the Mac also while it runs in the background. Stay in the app you are in and paste.
 - **Asks once**: devices you trust send without a question. Everyone else needs your OK, or gets blocked.
 - **Keeps going**: if the connection between two Android devices breaks, the transfer continues where it stopped.
 - **Speaks 15 languages**, and stays on your devices: no server, no tracking, no internet needed.
