@@ -77,6 +77,7 @@ import androidx.graphics.shapes.Morph
 import dev.hansholz.beamover.Formats
 import dev.hansholz.beamover.R
 import dev.hansholz.beamover.core.DeviceKind
+import dev.hansholz.beamover.core.Initials
 import dev.hansholz.beamover.core.Platform
 import dev.hansholz.beamover.transfer.Phase
 import dev.hansholz.beamover.transfer.TransferState
@@ -226,7 +227,7 @@ internal fun PeerBubble(
                     .morphBackground(morph, Brush.linearGradient(palette)) { round },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(initials(name), color = inkFor(palette), style = MaterialTheme.typography.titleLargeEmphasized, modifier = Modifier.clearAndSetSemantics {})
+                Text(Initials.of(name), color = inkFor(palette), style = MaterialTheme.typography.titleLargeEmphasized, modifier = Modifier.clearAndSetSemantics {})
             }
             AnimatedContent(
                 targetState = ring,

@@ -24,15 +24,6 @@ internal val avatarShapes = listOf(
     MaterialShapes.Cookie6Sided, MaterialShapes.Pentagon, MaterialShapes.Cookie4Sided, MaterialShapes.Clover8Leaf,
 )
 
-internal fun initials(name: String): String {
-    val words = name.split(' ', '-', '_', '’', '\'').filter { it.isNotBlank() }
-    return when {
-        words.isEmpty() -> "?"
-        words.size == 1 -> words[0].take(2)
-        else -> "${words[0].first()}${words[1].first()}"
-    }.uppercase()
-}
-
 private val InkOnLight = Color(0xFF00201C)
 
 /**

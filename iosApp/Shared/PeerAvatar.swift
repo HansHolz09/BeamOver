@@ -24,15 +24,6 @@ private func initialsColor(for colors: [Color]) -> Color {
     return luminance > 0.45 ? Color(red: 0, green: 0.125, blue: 0.11) : .white
 }
 
-private func initials(_ name: String) -> String {
-    let words = name.split(whereSeparator: { " -_’'".contains($0) })
-    switch words.count {
-    case 0: return "?"
-    case 1: return String(words[0].prefix(2)).uppercased()
-    default: return "\(words[0].prefix(1))\(words[1].prefix(1))".uppercased()
-    }
-}
-
 struct PeerAvatar: View {
     let name: String
     var size: CGFloat = 64
@@ -44,7 +35,7 @@ struct PeerAvatar: View {
             .fill(LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing))
             .frame(width: size, height: size)
             .overlay {
-                Text(initials(name))
+                Text(Initials.shared.of(name: name))
                     .font(font)
                     .foregroundStyle(initialsColor(for: colors))
             }
