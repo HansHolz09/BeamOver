@@ -1234,7 +1234,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BEAMOVER_BUNDLE_ID_PREFIX).controls";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
-				SDKROOT = auto;
+				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SUPPORTS_MACCATALYST = NO;
@@ -1272,7 +1272,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "$(BEAMOVER_BUNDLE_ID_PREFIX).controls";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
-				SDKROOT = auto;
+				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
 				SUPPORTS_MACCATALYST = NO;
