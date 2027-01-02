@@ -5,7 +5,6 @@ import android.os.ParcelFileDescriptor
 import android.system.Os
 import android.system.OsConstants
 import android.util.Log
-import dev.hansholz.beamover.net.socketOrPlain
 import java.io.ByteArrayInputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -20,7 +19,6 @@ import java.security.Signature
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import java.security.spec.PKCS8EncodedKeySpec
-import javax.net.SocketFactory
 import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLEngine
@@ -122,7 +120,7 @@ internal class LsTls(private val identity: LsIdentity) {
 
     /**
      * Without [expectedFingerprint] (scan probes) any certificate is accepted and its fingerprint reported.
-     * [socketFactory] binds to the LAN network: cellular may be the default. All requests of a transfer must come from
+     * [plain], a new socket, is bound to the LAN network ([Lan.socket]): cellular may be the default. All requests of a transfer must come from
      * the same [localAddress].
      */
     fun connect(
@@ -131,10 +129,9 @@ internal class LsTls(private val identity: LsIdentity) {
         https: Boolean,
         expectedFingerprint: String?,
         timeoutMillis: Int,
-        socketFactory: SocketFactory,
+        plain: Socket,
         localAddress: InetAddress?,
     ): LsConnection {
-        val plain = socketFactory.socketOrPlain()
         try {
             localAddress?.let { plain.bind(InetSocketAddress(it, 0)) }
             plain.tcpNoDelay = true

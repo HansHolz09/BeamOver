@@ -260,6 +260,7 @@
     <string name="error_bluetooth_disconnected">Bluetooth bağlantısı koptu</string>
     <string name="error_bluetooth_off">Bluetooth kapalı</string>
     <string name="error_send_failed">Gönderme başarısız</string>
+    <string name="ls_namesake">Bu LocalSend cihazı, bildiğiniz başka bir cihazın adını taşıyor.</string>
     <string name="ls_receive_failed">Alma başarısız</string>
     <string name="ls_peer_busy">%1$s meşgul</string>
     <string name="ls_too_many_pins">Çok fazla yanlış PIN</string>

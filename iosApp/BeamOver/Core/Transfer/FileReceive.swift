@@ -18,6 +18,7 @@ final class FileReceive {
     private var bytesDoneAt: Date?
 
     var isConnected: Bool { pull != nil }
+    var hasFiles: Bool { pull?.hasFiles == true }
 
     init(engine: BeamOverEngine, session: IncomingSession) {
         self.engine = engine
@@ -148,7 +149,7 @@ final class FileReceive {
 
     private func connectOverLan(_ endpoint: TcpEndpoint) async throws -> SecureStream {
         do {
-            return try await Tcp.connect(addresses: endpoint.addresses, port: endpoint.port, key: offer.key, wifiOnly: true, timeout: Tcp.lanTimeout)
+            return try await Tcp.connectOverLan(to: endpoint, key: offer.key)
         } catch {
             try Task.checkCancellation()
             if error is LocalNetworkDenied { throw error } // a hotspot would not help

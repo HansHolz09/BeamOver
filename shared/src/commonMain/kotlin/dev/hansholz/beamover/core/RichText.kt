@@ -14,12 +14,32 @@ object RichText {
     private val styleRegex = Regex("""style\s*=\s*("([^"]*)"|'([^']*)')""", RegexOption.IGNORE_CASE)
     private val entity = Regex("&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);")
     private val formattingTag = Regex("<(b|strong|i|em|u|s|strike|del|a|ul|ol|h[1-4]|blockquote|code|pre|mark)[\\s>]", RegexOption.IGNORE_CASE)
+    private val spaces = Regex("[ \\t\u00A0]+")
     private val styleValue = Regex("style\\s*=\\s*[\"']([^\"']*)", RegexOption.IGNORE_CASE)
 
     /** True if [html] carries any formatting worth keeping (not just "font-weight: 400"-style noise). */
     fun hasFormatting(html: String?): Boolean =
         html != null && (formattingTag.containsMatchIn(html) ||
             styleValue.findAll(html).any { m -> m.groupValues[1].split(';').any { formattingDeclaration(it) != null } })
+
+    /**
+     * A [text] from a peer as it is kept: bounded, and its plain version is that of what its HTML shows. A sender
+     * could otherwise let the user read one thing and copy another. Cleaning HTML takes time: not [formatted] skips it.
+     */
+    fun received(text: BeamOverMessage.Text, formatted: Boolean): BeamOverMessage.Text {
+        val bounded = OfferValidator.clamp(text)
+        val html = bounded.html?.takeIf { formatted }?.let(::sanitize)?.takeIf(::hasFormatting) ?: return bounded.copy(html = null)
+        val shown = RichRuns.parse(html).joinToString("") { it.text }
+        return when {
+            shown.isBlank() -> bounded.copy(html = null)
+            // HTML collapses indentation, which the sender's plain version still has.
+            unspaced(shown) == unspaced(bounded.plain) -> bounded.copy(html = html)
+            else -> bounded.copy(plain = shown, html = html)
+        }
+    }
+
+    private fun unspaced(text: String): String =
+        text.replace("\r\n", "\n").split('\n').joinToString("\n") { it.replace(spaces, " ").trim() }.trim()
 
     fun escape(text: String): String = buildString(text.length + 16) {
         for (c in text) when (c) {

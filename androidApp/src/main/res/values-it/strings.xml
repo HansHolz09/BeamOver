@@ -263,6 +263,7 @@
     <string name="error_bluetooth_disconnected">Connessione Bluetooth persa</string>
     <string name="error_bluetooth_off">Il Bluetooth è disattivato</string>
     <string name="error_send_failed">Invio non riuscito</string>
+    <string name="ls_namesake">Questo dispositivo LocalSend ha il nome di un altro dispositivo che conosci.</string>
     <string name="ls_receive_failed">Ricezione non riuscita</string>
     <string name="ls_peer_busy">%1$s è occupato</string>
     <string name="ls_too_many_pins">Troppi PIN errati</string>

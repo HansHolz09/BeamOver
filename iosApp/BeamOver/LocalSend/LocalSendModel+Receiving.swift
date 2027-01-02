@@ -29,16 +29,19 @@ extension LocalSendModel {
         let title = offer.files.count == 1 ? Format.shared.safeFileName(name: offer.files[0].fileName, fallback: L10n.fileFallbackName) : L10n.files(offer.files.count)
         DustStage.cardArrives(sessionId, sender: "ls:" + offer.senderFingerprint, name: name)
         let trusted = engine?.identity.receiveRules.autoAccept == .trusted
+        let isNamesake = engine?.identity.isNamesake(key, name: name) == true
+        let stranger = offer.verified && engine?.identity.isStranger(key) == false ? nil : offer.remoteAddress
+        let isQuiet = consent == .ask && !questionAlerts.admits(nowMillis: monotonicMillis(), stranger: stranger)
         incoming.append(IncomingTransfer(sessionId: sessionId, from: name, title: title,
-                                         totalSize: offer.totalBytes, state: TransferState(phase: .ask, detail: L10n.waitingForAnswer),
-                                         // Without a certificate, Accept can't trust the sender anyway.
-                                         offersOnce: offer.verified && trusted, canBlock: !key.isEmpty))
+                                         totalSize: offer.totalBytes, state: TransferState(phase: .ask, detail: L10n.waitingForAnswer, note: isNamesake ? L10n.localSendNamesake : nil),
+                                         // Without a certificate, or with the name of another device, Accept doesn't trust the sender anyway.
+                                         offersOnce: offer.verified && trusted && !isNamesake, canBlock: !key.isEmpty, isQuiet: isQuiet))
         if consent == .accept {
             localSendLog.info("Offer \(sessionId, privacy: .public): accepted by the receive rules")
             if hasRoom(sessionId) { startReceiving(sessionId) }
         } else {
-            askingSenders[sessionId] = AskingSender(key: key, name: name, verified: offer.verified)
-            Feedback.notify(.warning)
+            askingSenders[sessionId] = AskingSender(key: key, name: name, verified: offer.verified, isNamesake: isNamesake)
+            if !isQuiet { Feedback.notify(.warning) }
         }
     }
 
@@ -108,7 +111,7 @@ extension LocalSendModel {
     func accept(sessionId: String, always: Bool? = nil) {
         guard incoming.contains(where: { $0.sessionId == sessionId && $0.state.phase == .ask }), hasRoom(sessionId) else { return }
         if let sender = askingSenders.removeValue(forKey: sessionId), let identity = engine?.identity {
-            let trust = sender.verified && (always ?? (identity.receiveRules.autoAccept == .trusted))
+            let trust = sender.verified && !sender.isNamesake && (always ?? (identity.receiveRules.autoAccept == .trusted))
             // An unverified sender claiming a known fingerprint doesn't rename that device.
             let rename = sender.verified || identity.rule(for: sender.key) == nil
             identity.accepted(sender.key, name: rename ? sender.name : "", always: trust)

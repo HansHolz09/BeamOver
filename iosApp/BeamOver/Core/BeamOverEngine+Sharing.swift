@@ -50,6 +50,7 @@ extension BeamOverEngine {
             return names.map(OutgoingFile.failed)
         }
         return names.map { name in
+            guard !name.contains("/"), ![".", ".."].contains(name) else { return .failed(name) }
             let source = folder.files.appendingPathComponent(name)
             let destination = target.appendingPathComponent(name)
             do {

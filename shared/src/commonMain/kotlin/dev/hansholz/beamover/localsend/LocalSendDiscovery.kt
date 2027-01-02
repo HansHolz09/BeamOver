@@ -106,14 +106,16 @@ object LocalSendDiscovery {
      *
      * Ignored are: anything unparsable, BeamOver's own datagrams (multicast loops back; they are
      * recognised by fingerprint), and protocol 1 devices (LocalSend ≤ 1.8), which announce
-     * neither port nor protocol and cannot be talked to.
+     * neither port nor protocol and cannot be talked to. So is anything from outside [networks]: a
+     * forged source must not make BeamOver connect to other hosts.
      *
      * @param sourceAddress the address the datagram came from; the peer's server is reachable there.
+     * @param networks the networks of this device ("192.168.178.23/24")
      * @param serverRunning whether BeamOver's own server accepts connections right now. Without it no
      *   answer is produced: the answer would advertise a port nobody listens on.
      */
-    fun onDatagram(local: DeviceInfo, datagram: ByteArray, length: Int, sourceAddress: String, serverRunning: Boolean, nowMillis: Long): DatagramAction {
-        val info = parseDatagram(datagram, length)
+    fun onDatagram(local: DeviceInfo, datagram: ByteArray, length: Int, sourceAddress: String, networks: List<String>, serverRunning: Boolean, nowMillis: Long): DatagramAction {
+        val info = if (Ipv4.isIn(sourceAddress, networks)) parseDatagram(datagram, length) else null
         if (info == null || !LocalSend.speaksV2(info.version) || LocalSendCertificate.sameFingerprint(info.fingerprint, local.fingerprint)) {
             return DatagramAction(null, null)
         }

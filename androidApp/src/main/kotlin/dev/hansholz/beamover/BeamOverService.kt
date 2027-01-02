@@ -130,7 +130,9 @@ class BeamOverService : Service() {
 
     override fun onDestroy() {
         isRunning = false
-        (application as BeamOverApplication).engine.lan.setService(false)
+        val app = application as BeamOverApplication
+        app.engine.lan.setService(false)
+        if (!app.onScreen.value) app.engine.ble.hide()
         scope.cancel()
         super.onDestroy()
     }
@@ -203,7 +205,7 @@ class BeamOverService : Service() {
 
             fun intent(context: Context, sending: Boolean, id: String): PendingIntent = PendingIntent.getBroadcast(
                 context, id.hashCode(),
-                Intent(context, Cancel::class.java).putExtra(EXTRA_ID, id).putExtra(EXTRA_SENDING, sending),
+                Intent(context, Cancel::class.java).setIdentifier(id).putExtra(EXTRA_ID, id).putExtra(EXTRA_SENDING, sending),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         }

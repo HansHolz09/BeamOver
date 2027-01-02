@@ -17,7 +17,7 @@ data class CodeCheck(
     val spelled: String get() = code.toList().joinToString(" ")
 }
 
-/** [note] replaces the live statistics while bytes move, e.g. "via Bluetooth". */
+/** [note] replaces the live statistics while bytes move, e.g. "via Bluetooth". On a question it is a warning. */
 data class TransferState(
     val phase: Phase,
     val detail: String,
@@ -40,4 +40,6 @@ data class IncomingTransfer(
     val trustable: Boolean = false,
     /** The sender can be recognized again. */
     val blockable: Boolean = false,
+    /** Strangers have asked too often: shown without a sound. */
+    val isQuiet: Boolean = false,
 )

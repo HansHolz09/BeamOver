@@ -18,6 +18,8 @@ protocol IncomingListener: AnyObject {
     func filesArrived(_ item: ReceivedItem)
     /// Refused because it would not fit on the disk.
     func noRoom(_ transfer: IncomingTransfer)
+    /// From the history.
+    func entriesRemoved(_ ids: Set<String>)
     func windowsChanged(inFront: Bool)
 }
 
@@ -105,7 +107,10 @@ final class IncomingPresenter {
         for item in items where !history.contains(item.id) && !item.files.isEmpty {
             listeners.forEach { $0.filesArrived(item) }
         }
-        history = Set(items.map(\.id))
+        let entries = Set(items.map(\.id))
+        let removed = history.subtracting(entries)
+        if !removed.isEmpty { listeners.forEach { $0.entriesRemoved(removed) } }
+        history = entries
         windowsChanged()
     }
 }

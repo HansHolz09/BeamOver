@@ -156,7 +156,7 @@ internal fun IncomingCard(transfer: IncomingTransfer, progress: () -> Float?, ac
                     )
                     val detailStyle = MaterialTheme.typography.bodyMedium
                     when {
-                        asking -> Text(transfer.state.detail, style = detailStyle)
+                        asking -> Text(transfer.state.note ?: transfer.state.detail, style = detailStyle)
                         phase == Phase.TRANSFERRING && transfer.state.progress != null -> {
                             TransferStats(live, style = detailStyle)
                             transfer.state.note?.let { Text(it, style = detailStyle) }

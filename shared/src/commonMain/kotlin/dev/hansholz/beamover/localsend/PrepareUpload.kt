@@ -59,7 +59,7 @@ data class FileDto(
 @HiddenFromObjC
 data class PrepareUploadRequest(
     val info: DeviceInfo = DeviceInfo(),
-    val files: Map<String, FileDto> = emptyMap(),
+    @Serializable(with = OfferedFilesSerializer::class) val files: Map<String, FileDto> = emptyMap(),
 ) { @HiddenFromObjC companion object }
 
 /** Body of a 200 answer to prepare-upload: one upload token for every file the receiver wants. */

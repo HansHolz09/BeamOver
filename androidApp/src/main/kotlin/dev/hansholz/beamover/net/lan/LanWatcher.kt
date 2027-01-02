@@ -15,8 +15,10 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import dev.hansholz.beamover.localsend.LS_TAG
 import dev.hansholz.beamover.net.Net
+import dev.hansholz.beamover.net.socketOrPlain
 import java.net.Inet4Address
 import java.net.NetworkInterface
+import java.net.Socket
 import javax.net.SocketFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,7 +35,12 @@ internal data class Lan(
 ) {
     val hostAddress: String get() = address.hostAddress ?: ""
 
+    /** "192.168.178.23/24" */
+    val subnet: String get() = "$hostAddress/$prefixLength"
+
     val socketFactory: SocketFactory get() = network?.socketFactory ?: SocketFactory.getDefault()
+
+    fun socket(): Socket = socketFactory.socketOrPlain()
 }
 
 /**
@@ -102,7 +109,7 @@ internal class LanWatcher(context: Context) {
             }
         } ?: tethered
         if (_lan.value != chosen) {
-            Log.i(LS_TAG, "network: ${chosen?.let { "${it.interfaceName} ${it.hostAddress}/${it.prefixLength}" } ?: "none"}")
+            Log.i(LS_TAG, "network: ${chosen?.let { "${it.interfaceName} ${it.subnet}" } ?: "none"}")
             _lan.value = chosen
         }
     }

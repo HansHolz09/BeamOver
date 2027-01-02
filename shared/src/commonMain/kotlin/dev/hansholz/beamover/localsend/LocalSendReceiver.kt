@@ -154,14 +154,14 @@ class LocalSendReceiver(
      */
     fun accept(sessionId: String, fileIds: Collection<String>, nowMillis: Long): HttpReply {
         val pending = pendingSession(sessionId) ?: return HttpReply.error(403, "Rejected")
-        val accepted = pending.offered.filterKeys { it in fileIds }.mapValues { (_, dto) -> SessionFile(dto, ids.nextId()) }
+        val accepted = IdMap(pending.offered.entries.filter { it.key in fileIds }.map { (id, dto) -> id to SessionFile(dto, ids.nextId()) })
         if (accepted.isEmpty()) {
             session = null
             return HttpReply.empty(204)
         }
         pending.files = accepted
         pending.lastActivityMillis = nowMillis
-        val response = PrepareUploadResponse(pending.id, accepted.mapValues { it.value.token })
+        val response = PrepareUploadResponse(pending.id, IdMap(accepted.map { (id, file) -> id to file.token }))
         return HttpReply.json(200, LocalSendWire.encodePrepareUploadResponse(response))
     }
 

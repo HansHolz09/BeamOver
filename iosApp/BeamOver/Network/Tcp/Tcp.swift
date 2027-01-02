@@ -67,6 +67,13 @@ enum Tcp {
         }
     }
 
+    /// Only to addresses in this device's own networks: the peer must not make it connect anywhere else.
+    static func connectOverLan(to endpoint: TcpEndpoint, key: String) async throws -> SecureStream {
+        let networks = Interfaces.wifiNetworks()
+        return try await connect(addresses: endpoint.addresses.filter { Ipv4.shared.isIn(address: $0, networks: networks) }, port: endpoint.port,
+                                 key: key, wifiOnly: true, timeout: lanTimeout)
+    }
+
     /// Tries every address in parallel and repeats until `timeout`: DHCP on a fresh hotspot can take a moment. `giveUp` is polled
     /// between rounds.
     static func connect(addresses: [String], port: Int32, key: String, wifiOnly: Bool, timeout: Double,

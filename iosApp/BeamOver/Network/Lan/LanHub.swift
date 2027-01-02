@@ -354,7 +354,7 @@ final class LanHub {
         let me = myKey
         for result in results {
             guard case .bonjour(let record) = result.metadata,
-                  let advert = LanControl.shared.parse(txt: record.dictionary, fallbackAddresses: [], fallbackPort: 0),
+                  let advert = LanControl.shared.parse(txt: record.dictionary, networks: networks, fallbackAddresses: [], fallbackPort: 0),
                   advert.key != me, let key = NearbyPeer.key(deviceId: advert.id) else { continue }
             all[key, default: []].append(advert)
         }

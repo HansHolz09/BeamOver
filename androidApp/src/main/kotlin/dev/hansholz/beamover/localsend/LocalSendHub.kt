@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Log
 import dev.hansholz.beamover.BeamOverService
+import dev.hansholz.beamover.core.Ipv4
 import dev.hansholz.beamover.files.History
 import dev.hansholz.beamover.files.IncomingSpace
 import dev.hansholz.beamover.files.PickedFile
@@ -262,7 +263,10 @@ class LocalSendHub internal constructor(
 
     private fun knownPeers(): List<LocalSendPeer> {
         val listed = synchronized(registry) { registry.peers() }
-        return listed + recent.load().filter { remembered -> listed.none { it.fingerprint == remembered.fingerprint } }
+        val networks = listOfNotNull(serverLan?.subnet)
+        return listed + recent.load().filter { remembered ->
+            Ipv4.isIn(remembered.address, networks) && listed.none { it.fingerprint == remembered.fingerprint }
+        }
     }
 
     private val transferringLock = Any()

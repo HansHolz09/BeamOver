@@ -1,6 +1,6 @@
 # How BeamOver protects transfers
 
-Everything two BeamOver devices say to each other is end-to-end encrypted and authenticated: texts, offers, answers and file contents, over Bluetooth, the shared Wi‑Fi and every direct link. There is no unencrypted mode to fall back to. LocalSend devices are reached with LocalSend's own HTTPS protocol, which this page does not describe.
+Everything two BeamOver devices say to each other is end-to-end encrypted and authenticated: texts, offers, answers and file contents, over Bluetooth, the shared Wi‑Fi and every direct link. There is no unencrypted mode to fall back to. LocalSend devices are reached with LocalSend's own protocol, which this page does not describe: HTTPS, or plain HTTP with a device that has encryption switched off.
 
 This page is complete enough to write a compatible implementation. The code is in `shared/src/commonMain/kotlin/dev/hansholz/beamover/crypto`; fixed test vectors are in the shared tests (`CryptoVectors`).
 
@@ -24,8 +24,9 @@ This page is complete enough to write a compatible implementation. The code is i
 What it does **not** do:
 
 - **First contact without comparing the code**: a man in the middle can then pass as the other device. For the receiver, comparing before *Accept* prevents it. For the sender, the code only reveals it: the attacker accepts at once, so the files may already be on their way. A text to a new device is sent without such a check.
-- **Presence**: a device that is visible announces its name, its permanent id, its kind and platform to everyone nearby (the Bluetooth advertisement carries the first 8 digits of the id, the rest can be read without pairing); on the shared network also its address. By the id it can be recognized again at another place and time. An observer also sees that something is transferred, when, and roughly how much.
+- **Presence**: a device that is visible announces its name, its permanent id, its kind and platform to everyone nearby (the Bluetooth advertisement carries the first 8 digits of the id, the rest can be read without pairing); on the shared network also its address. Whoever connects, over Bluetooth too, learns the networks it is in and its addresses there. By the id it can be recognized again at another place and time. An observer also sees that something is transferred, when, and roughly how much.
 - **Being kept busy**: handshakes are limited (see [the code](#the-six-digit-code)), so someone nearby who keeps opening them can delay others, and one who keeps changing their address can lock them out for as long as it lasts. Texts come without a question: those of devices you have neither decided about nor sent anything to call for attention at most 20 times per device and 60 times in all within ten minutes, BeamOver and LocalSend together (`TextAlerts`); further ones only show up in the history and are not copied by *Copy Received Items*.
+- **Joining the sender's Wi‑Fi**: a Mac without a shared network joins the Wi‑Fi of a device it exchanges files with, and until the transfer ends all its traffic can pass through that device. Under *Everyone* it therefore asks before it does so for a device without a rule.
 - **A device in the wrong hands**: whoever can use an unlocked device can use its trust.
 
 ## Building blocks

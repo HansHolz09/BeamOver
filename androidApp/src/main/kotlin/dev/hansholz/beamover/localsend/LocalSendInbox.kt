@@ -10,6 +10,7 @@ import dev.hansholz.beamover.core.Format
 import dev.hansholz.beamover.core.Ids
 import dev.hansholz.beamover.core.KnownDevices
 import dev.hansholz.beamover.core.PeerDirectory
+import dev.hansholz.beamover.core.TextAlerts
 import dev.hansholz.beamover.files.Downloads
 import dev.hansholz.beamover.files.History
 import dev.hansholz.beamover.files.IncomingSpace
@@ -64,10 +65,14 @@ internal class LocalSendInbox(
         val senderKeys = senderKeys(offer.sender, offer.senderFingerprint, offer.remoteAddress)
         val files = offer.files.map { FileMeta(LocalSendFiles.safeRelativePath(it.fileName).substringAfterLast('/'), it.size, it.fileType) }
         val deviceKey = KnownDevices.localSendKey(offer.senderFingerprint)
+        @Volatile var isNamesake = false
+        @Volatile var isQuiet = false
         @Volatile var asking = false
     }
 
     private val receives = ConcurrentHashMap<String, Receive>()
+    /** An offer ends with its connection, so a stranger could ask again every second. */
+    private val questions = TextAlerts()
 
     val isActive: Boolean get() = receives.isNotEmpty()
     val isReceiving: Boolean get() = receives.values.any { it.accepted }
@@ -144,10 +149,14 @@ internal class LocalSendInbox(
             if (offer.verified) policy.seen(entry.deviceKey, name)
         } else {
             entry.asking = true
-            show(entry, TransferState(Phase.ASK, Texts.get(R.string.state_waiting_for_answer)))
+            entry.isNamesake = policy.isNamesake(entry.deviceKey, name)
+            val stranger = offer.remoteAddress.takeUnless { offer.verified && !policy.isStranger(entry.deviceKey) }
+            entry.isQuiet = !synchronized(questions) { questions.admits(monotonicMillis(), stranger) }
+            val warning = if (entry.isNamesake) Texts.get(R.string.ls_namesake) else null
+            show(entry, TransferState(Phase.ASK, Texts.get(R.string.state_waiting_for_answer), note = warning))
             val answer = entry.decision.await()
             entry.asking = false
-            if (!policy.answered(entry.deviceKey, name, answer, canTrust = offer.verified, proven = offer.verified)) {
+            if (!policy.answered(entry.deviceKey, name, answer, canTrust = offer.verified && !entry.isNamesake, proven = offer.verified)) {
                 val reply = desk.reject(id)
                 if (receives.remove(id, entry)) finish(id, TransferState(Phase.FAILED, Texts.get(R.string.failure_declined)))
                 Log.i(LS_TAG, "offer $id declined ($answer)")
@@ -220,7 +229,7 @@ internal class LocalSendInbox(
         scope.launch(Dispatchers.IO) {
             runCatching {
                 withTimeout(CANCEL_NOTICE_MS.milliseconds) {
-                    val connection = runInterruptible { tls.connect(call.address, call.port, call.https, call.expectedFingerprint, CANCEL_NOTICE_MS.toInt(), lan.socketFactory, lan.address) }
+                    val connection = runInterruptible { tls.connect(call.address, call.port, call.https, call.expectedFingerprint, CANCEL_NOTICE_MS.toInt(), lan.socket(), lan.address) }
                     closingOnCancel(connection) { connection.exchange(call.request) }
                 }
             }.onFailure { Log.d(LS_TAG, "cancel notice to ${call.address} failed: ${it.message}") }
@@ -232,8 +241,9 @@ internal class LocalSendInbox(
         val recognizable = entry.asking && entry.deviceKey.isNotEmpty()
         val card = IncomingTransfer(
             id, entry.offer.sender.displayName, entry.files, state, entry.senderKeys,
-            // Without a certificate the sender is known by a claim only: accepting never trusts it.
-            trustable = recognizable && entry.offer.verified, blockable = recognizable,
+            // Accepting trusts nobody who is known by a claim only, or has the name of another device.
+            trustable = recognizable && entry.offer.verified && !entry.isNamesake, blockable = recognizable,
+            isQuiet = entry.isQuiet,
         )
         _incoming.update { list ->
             // Stale progress after the end must not resurrect a finished card.

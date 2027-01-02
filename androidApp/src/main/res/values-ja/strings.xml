@@ -257,6 +257,7 @@
     <string name="error_bluetooth_disconnected">Bluetooth接続が切れました</string>
     <string name="error_bluetooth_off">Bluetoothがオフです</string>
     <string name="error_send_failed">送信に失敗しました</string>
+    <string name="ls_namesake">このLocalSendデバイスは、既知の別のデバイスと同じ名前です。</string>
     <string name="ls_receive_failed">受信に失敗しました</string>
     <string name="ls_peer_busy">%1$sはビジー状態です</string>
     <string name="ls_too_many_pins">PINの誤入力が多すぎます</string>

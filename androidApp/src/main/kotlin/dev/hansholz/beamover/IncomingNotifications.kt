@@ -62,7 +62,9 @@ internal class IncomingNotifications(private val app: Context, private val engin
             ?: Texts.plural(R.plurals.files_count, count, count)
         val text = Texts.get(R.string.incoming_asking, offer.from, what, Formats.bytes(app, offer.files.sumOf { it.size }))
         val check = offer.state.check
-        return builder(offer.from, if (check?.isNamesake == true) "$text\n${Texts.get(R.string.check_code_namesake)}" else text)
+        val warning = if (check?.isNamesake == true) Texts.get(R.string.check_code_namesake) else offer.state.note
+        return builder(offer.from, listOfNotNull(text, warning).joinToString("\n"))
+            .setSilent(offer.isQuiet)
             // In the header, which a collapsed notification shows, too.
             .setSubText(check?.let { Texts.get(R.string.check_code, it.spaced) })
             .setTimeoutAfter(ASK_TIMEOUT_MS)

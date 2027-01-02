@@ -42,8 +42,11 @@ object LanControl {
         put("p", port.toString())
     }
 
-    /** A record read back, with what the resolver found for what it lacks; null if it is not a usable one of BeamOver. */
-    fun parse(txt: Map<String, String>, fallbackAddresses: List<String> = emptyList(), fallbackPort: Int = 0): LanAdvert? {
+    /**
+     * A record read back, with what the resolver found for what it lacks; null if it is not a usable one of BeamOver.
+     * Only addresses in [networks], those of this device, count: a record must not make it connect anywhere else.
+     */
+    fun parse(txt: Map<String, String>, networks: List<String>, fallbackAddresses: List<String> = emptyList(), fallbackPort: Int = 0): LanAdvert? {
         val version = txt["v"]?.toIntOrNull()?.takeIf { it in 1..VERSION } ?: return null
         val id = txt["id"]?.takeIf(DeviceId::isValid) ?: return null
         val key = PeerDirectory.keyOf(id) ?: return null
@@ -54,7 +57,7 @@ object LanControl {
             else -> null
         }
         val listed = txt["a"].orEmpty().split(',').map { it.trim() }
-        val addresses = (listed + fallbackAddresses).filter(Ipv4::isAddress).distinct()
+        val addresses = (listed + fallbackAddresses).filter { Ipv4.isIn(it, networks) }.distinct().ifEmpty { return null }
         val port = txt["p"]?.toIntOrNull()?.takeIf { it in 1..65535 } ?: fallbackPort.takeIf { it in 1..65535 } ?: return null
         return LanAdvert(id, key, name, platform, DeviceKind.fromWire(txt["k"]), addresses, port, version)
     }

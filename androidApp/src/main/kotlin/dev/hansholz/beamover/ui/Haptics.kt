@@ -246,7 +246,7 @@ internal class Haptics(
                 .collect { sends.update(it)?.let(::play) }
         }
         launch {
-            combine(engine.incoming, localSend.incoming, UiPreview.incoming) { a, b, c -> (a + b + c).associate { it.sessionId to it.state } }
+            combine(engine.incoming, localSend.incoming, UiPreview.incoming) { a, b, c -> (a + b + c).filterNot { it.isQuiet && it.state.phase == Phase.ASK }.associate { it.sessionId to it.state } }
                 .collect { receives.update(it)?.let(::play) }
         }
     }

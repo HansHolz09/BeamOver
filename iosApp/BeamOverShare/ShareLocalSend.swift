@@ -13,6 +13,8 @@ final class ShareLocalSend {
         let name: String
         /// False while it is only remembered from the app.
         let confirmed: Bool
+        /// Nothing is sent over HTTPS unless the certificate matches the fingerprint.
+        var https = false
         /// To spot the LocalSend twin of a listed BeamOver device (`withoutBeamOverTwins`).
         var address: String = ""
         var beamOverId: String?
@@ -178,7 +180,7 @@ final class ShareLocalSend {
     /// Without a server a datagram only tells where a device is.
     private func datagram(_ data: Data, from source: String, run: Int) {
         guard run == self.run, let local else { return }
-        let action = LocalSendBridge.shared.onDatagram(local: local, datagram: data, sourceAddress: source,
+        let action = LocalSendBridge.shared.onDatagram(local: local, datagram: data, sourceAddress: source, networks: Interfaces.wifiNetworks(),
                                                        serverRunning: false, nowMillis: localSendNow())
         if let peer = action.peer { found(peer, run: run) }
     }
@@ -192,7 +194,7 @@ final class ShareLocalSend {
 
     private func publish() {
         let confirmed = registry.peers().filter { !$0.fingerprint.isEmpty }.map {
-            Device(id: SuggestedDevice.localSend(fingerprint: $0.fingerprint).key, fingerprint: $0.fingerprint, name: $0.displayName, confirmed: true,
+            Device(id: SuggestedDevice.localSend(fingerprint: $0.fingerprint).key, fingerprint: $0.fingerprint, name: $0.displayName, confirmed: true, https: $0.https,
                    address: $0.address, beamOverId: $0.beamOverId)
         }
         // Remembered devices were often gone and filled the Mac's sheet with wrong ones.

@@ -31,7 +31,7 @@ enum SecondConnection {
 
     static func follow(_ invitation: StreamControl.Try, key: String) async throws -> SecureStream {
         if let endpoint = invitation.endpoint, invitation.route == Route.lan {
-            return try await Tcp.connect(addresses: endpoint.addresses, port: endpoint.port, key: key, wifiOnly: true, timeout: Tcp.lanTimeout)
+            return try await Tcp.connectOverLan(to: endpoint, key: key)
         }
         guard let service = invitation.service else { throw BeamOverError(.invalidChannel) }
         let listener = try await PeerWifiListener.start(key: key, service: service)

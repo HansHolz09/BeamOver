@@ -27,12 +27,12 @@ extension BeamOverEngine {
         identity.seen(sender.id, name: sender.name)
         Task { try? await link.send(BeamOverMessage.Ack.shared) }
         // Anyone in range may send texts: keep them bounded.
-        let text = OfferValidator.shared.clamp(text: received)
-        let html = text.html.map { RichText.shared.sanitize(html: $0) }.flatMap { RichText.shared.hasFormatting(html: $0) ? $0 : nil }
-        let item = ReceivedItem(id: Ids.shared.session(), time: Date(), from: sender.name, plain: text.plain, html: html,
-                                stranger: identity.isStranger(sender.id) ? sender.id : nil)
+        let stranger = identity.isStranger(sender.id) ? sender.id : nil
+        let admitted = admitsText(of: stranger)
+        let text = RichText.shared.received(text: received, formatted: admitted)
+        let item = ReceivedItem(id: Ids.shared.session(), time: Date(), from: sender.name, plain: text.plain, html: text.html, stranger: stranger)
         // A silent text doesn't show the user who tried a code.
-        if arrived(item) { link.explained() }
+        if arrived(item, admitted: admitted) { link.explained() }
     }
 
     private func take(_ offer: BeamOverMessage.Offer, via link: InboundLink) {
@@ -48,7 +48,19 @@ extension BeamOverEngine {
         if let existing {
             existing.offer = offer
             existing.link = link
-            if existing.accepted { startReceive(existing) } else { showQuestion(existing) }
+            if !existing.accepted {
+                showQuestion(existing)
+            } else if existing.attempt?.hasFiles == true {
+                // Each repetition would save the same files once more.
+                abortReceive(key, BeamOverError(.invalidOffer), tellSender: true)
+            } else if joinsUnasked(existing) {
+                existing.accepted = false
+                existing.attempt?.stop(telling: nil)
+                existing.task?.cancel()
+                ask(existing)
+            } else {
+                startReceive(existing)
+            }
             return
         }
         let session = IncomingSession(offer: offer, link: link)
@@ -69,7 +81,7 @@ extension BeamOverEngine {
         identity.seen(peer.id, name: peer.name)
         sessions[key] = session
         link.explained()
-        if consent == .accept {
+        if consent == .accept, !joinsUnasked(session) {
             beamOverLog.info("Receive \(key, privacy: .public): accepted by the receive rules")
             guard hasRoom(for: session) else { return }
             session.accepted = true
@@ -77,6 +89,16 @@ extension BeamOverEngine {
         } else {
             ask(session)
         }
+    }
+
+    /// A Mac joins the sender's Wi-Fi without a system question, with all its traffic: for a stranger let in by "Everyone" the user decides.
+    private func joinsUnasked(_ session: IncomingSession) -> Bool {
+        #if os(macOS)
+        session.offer.route == Route.senderHotspot && !session.acceptedByUser && identity.rule(for: session.peer.id) != .accept
+            && !TestSwitches.autoAcceptOffers
+        #else
+        false
+        #endif
     }
 
     /// Whether another offer of `peer` may be taken in.

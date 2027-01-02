@@ -16,6 +16,9 @@ actor LocalSendHub {
     var receiver: LocalSendReceiver?
     let registry = PeerRegistry()
     let dialBacks = DialBacks()
+    /// Announcements being answered.
+    var answering = 0
+    static let maxAnswering = 8
 
     var alias = "BeamOver"
     var deviceModel = "iPhone"

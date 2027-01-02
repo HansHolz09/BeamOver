@@ -260,6 +260,7 @@
     <string name="error_bluetooth_disconnected">Bluetooth-Verbindung getrennt</string>
     <string name="error_bluetooth_off">Bluetooth ist aus</string>
     <string name="error_send_failed">Senden fehlgeschlagen</string>
+    <string name="ls_namesake">Dieses LocalSend-Gerät heißt wie ein anderes Gerät, das du kennst.</string>
     <string name="ls_receive_failed">Empfang fehlgeschlagen</string>
     <string name="ls_peer_busy">%1$s ist beschäftigt</string>
     <string name="ls_too_many_pins">Zu viele falsche PINs</string>

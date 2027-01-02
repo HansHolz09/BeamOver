@@ -218,6 +218,7 @@ internal class LsServer(
         val ticket = start.ticket ?: return LocalSendReceiver.badRequest()
         desk.track(ticket.sessionId, socket)
         var status: UploadStatus
+        var saved: LsFileTarget? = null
         var handle: String? = null
         var savedName = ""
         try {
@@ -274,6 +275,7 @@ internal class LsServer(
                 if (status == UploadStatus.SAVED) {
                     handle = target.commit()
                     savedName = target.name
+                    saved = target
                 }
             } finally {
                 if (handle == null) {
@@ -289,8 +291,13 @@ internal class LsServer(
             desk.untrack(ticket.sessionId, socket)
         }
         if (status == UploadStatus.CHECKSUM_MISMATCH) Log.w(LS_TAG, "upload ${ticket.sessionId}/${ticket.fileId}: checksum mismatch")
-        handle?.let { host.onFileSaved(ticket, it, savedName) }
-        val end = desk.locked { finishUpload(ticket, status, monotonicMillis()) }
+        val end = desk.locked {
+            finishUpload(ticket, status, monotonicMillis()).also { end ->
+                if (end.reply.status == 200) handle?.let { host.onFileSaved(ticket, it, savedName) }
+            }
+        }
+        // The session ended meanwhile: nobody would see the file.
+        if (end.reply.status != 200) saved?.discard()
         end.session?.let(desk::ended)
         return end.reply
     }

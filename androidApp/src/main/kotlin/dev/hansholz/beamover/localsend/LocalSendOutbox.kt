@@ -126,7 +126,7 @@ internal class LocalSendOutbox(
                 previous?.over?.join()
                 Log.i(LS_TAG, "send to ${peer.displayName} at ${peer.address}:${peer.port} (${if (peer.https) "https" else "http"}, v${peer.version})")
                 val send = LsSend(local, peer, { timeout ->
-                    tls.connect(peer.address, peer.port, peer.https, peer.fingerprint.takeIf { peer.https && it.isNotEmpty() }, timeout, lan.socketFactory, lan.address)
+                    tls.connect(peer.address, peer.port, peer.https, peer.fingerprint.takeIf { peer.https && it.isNotEmpty() }, timeout, lan.socket(), lan.address)
                 }, listener(entry, update))
                 val (outcome, delivered) = block(send)
                 Log.i(LS_TAG, "send to ${peer.displayName}: $outcome")
@@ -212,7 +212,7 @@ internal class LocalSendOutbox(
         runCatching {
             withTimeout(CANCEL_NOTICE_MS.milliseconds) {
                 val connection = runInterruptible(Dispatchers.IO) {
-                    tls.connect(peer.address, peer.port, peer.https, peer.fingerprint.takeIf { peer.https && it.isNotEmpty() }, CANCEL_NOTICE_MS.toInt(), lan.socketFactory, lan.address)
+                    tls.connect(peer.address, peer.port, peer.https, peer.fingerprint.takeIf { peer.https && it.isNotEmpty() }, CANCEL_NOTICE_MS.toInt(), lan.socket(), lan.address)
                 }
                 closingOnCancel(connection) { connection.exchange(request) }
             }

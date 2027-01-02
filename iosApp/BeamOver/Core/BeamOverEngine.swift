@@ -141,10 +141,12 @@ final class BeamOverEngine {
     /// Without the LocalSend twins of listed BeamOver devices.
     var localSendDevices: [LocalSendDevice] { localSend.devices(besides: peers) }
 
-    /// Into the history, and on the screen unless strangers' texts did that too often (`TextAlerts`). Returns whether it was announced.
+    /// Ask once per text, it counts. False if strangers' texts called for attention too often (`TextAlerts`).
+    func admitsText(of stranger: String?) -> Bool { textAlerts.admits(nowMillis: monotonicMillis(), stranger: stranger) }
+
+    /// Into the history, and if `admitted` on the screen. Returns whether it was announced.
     @discardableResult
-    func arrived(_ text: ReceivedItem) -> Bool {
-        let admitted = textAlerts.admits(nowMillis: monotonicMillis(), stranger: text.stranger)
+    func arrived(_ text: ReceivedItem, admitted: Bool) -> Bool {
         history.add(text, silently: !admitted)
         guard admitted else {
             beamOverLog.info("Text from a stranger: too many lately, only in the history")

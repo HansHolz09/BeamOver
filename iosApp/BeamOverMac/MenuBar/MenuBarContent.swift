@@ -231,7 +231,7 @@ struct MenuBarContent: View {
                     .dragsOut(item)
                 HStack(alignment: .top, spacing: 10) {
                     if item.isText {
-                        Text(RenderedText.of(item)).lineLimit(3).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(RenderedText.of(item, lines: 3)).lineLimit(3).frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(.rect)
                             .dragsOut(item)
                         Button("Copy", systemImage: "doc.on.doc") { RichTextBridge.copy(plain: item.plain ?? "", html: item.html) }

@@ -260,6 +260,7 @@
     <string name="error_bluetooth_disconnected">Bluetooth-verbinding verbroken</string>
     <string name="error_bluetooth_off">Bluetooth staat uit</string>
     <string name="error_send_failed">Versturen mislukt</string>
+    <string name="ls_namesake">Dit LocalSend-apparaat heeft de naam van een ander apparaat dat je kent.</string>
     <string name="ls_receive_failed">Ontvangen mislukt</string>
     <string name="ls_peer_busy">%1$s is bezet</string>
     <string name="ls_too_many_pins">Te vaak een onjuiste PIN</string>

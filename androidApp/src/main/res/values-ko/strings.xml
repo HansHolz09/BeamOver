@@ -257,6 +257,7 @@
     <string name="error_bluetooth_disconnected">Bluetooth 연결 끊김</string>
     <string name="error_bluetooth_off">Bluetooth가 꺼져 있음</string>
     <string name="error_send_failed">보내기 실패</string>
+    <string name="ls_namesake">이 LocalSend 기기는 이미 아는 다른 기기와 이름이 같습니다.</string>
     <string name="ls_receive_failed">받기 실패</string>
     <string name="ls_peer_busy">%1$s 사용 중</string>
     <string name="ls_too_many_pins">잘못된 PIN 입력 횟수 초과</string>

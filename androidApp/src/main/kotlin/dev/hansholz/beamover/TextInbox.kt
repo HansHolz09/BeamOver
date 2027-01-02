@@ -5,7 +5,6 @@ import dev.hansholz.beamover.core.BeamOverMessage
 import dev.hansholz.beamover.core.FailureCode
 import dev.hansholz.beamover.core.Format
 import dev.hansholz.beamover.core.Ids
-import dev.hansholz.beamover.core.OfferValidator
 import dev.hansholz.beamover.core.RichText
 import dev.hansholz.beamover.failureOf
 import dev.hansholz.beamover.files.ReceivedItem
@@ -30,13 +29,10 @@ internal class TextInbox(
         }
         scope.launch { runCatching { link.send(BeamOverMessage.Ack) } }
         policy.seen(sender.id, name)
-        // Anyone in range may send texts, so their size is bounded.
-        val text = OfferValidator.clamp(message)
-        val item = ReceivedItem(
-            Ids.session(), System.currentTimeMillis(), name, plain = text.plain,
-            html = text.html?.let(RichText::sanitize)?.takeIf(RichText::hasFormatting),
-            stranger = sender.id.takeIf(policy::isStranger),
-        )
-        if (arrivals.arrived(item)) link.shown()
+        val stranger = sender.id.takeIf(policy::isStranger)
+        val heard = arrivals.admits(stranger)
+        val text = RichText.received(message, formatted = heard)
+        val item = ReceivedItem(Ids.session(), System.currentTimeMillis(), name, plain = text.plain, html = text.html, stranger = stranger)
+        if (arrivals.arrived(item, heard)) link.shown()
     }
 }

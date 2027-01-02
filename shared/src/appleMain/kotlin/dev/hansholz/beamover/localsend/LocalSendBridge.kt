@@ -37,9 +37,9 @@ object LocalSendBridge {
     fun response(reply: HttpReply, keepAlive: Boolean): NSData = HttpCodec.response(reply, keepAlive).toNSData()
 
     /** See [LocalSendDiscovery.onDatagram]. */
-    fun onDatagram(local: DeviceInfo, datagram: NSData, sourceAddress: String, serverRunning: Boolean, nowMillis: Long): DatagramAction {
+    fun onDatagram(local: DeviceInfo, datagram: NSData, sourceAddress: String, networks: List<String>, serverRunning: Boolean, nowMillis: Long): DatagramAction {
         val bytes = datagram.toByteArray()
-        return LocalSendDiscovery.onDatagram(local, bytes, bytes.size, sourceAddress, serverRunning, nowMillis)
+        return LocalSendDiscovery.onDatagram(local, bytes, bytes.size, sourceAddress, networks, serverRunning, nowMillis)
     }
 }
 

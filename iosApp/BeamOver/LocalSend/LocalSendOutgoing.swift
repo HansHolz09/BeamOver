@@ -96,7 +96,8 @@ final class LocalSendOutgoing {
         case .noSpace:
             throw BeamOverError(.noSpace)
         default:
-            throw BeamOverError(outcome.message.map { "\(name): \($0)" } ?? String(localized: "Sending failed (\(Int(outcome.status)))", comment: "%lld is an HTTP status code"))
+            if let message = outcome.message { localSendLog.error("Send to \(name, privacy: .public): \(message.prefix(200))") }
+            throw BeamOverError(String(localized: "Sending failed (\(Int(outcome.status)))", comment: "%lld is an HTTP status code"))
         }
 
         let sessionId = outcome.sessionId

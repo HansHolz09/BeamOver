@@ -44,6 +44,8 @@ struct IncomingCard: View {
                         if let check = transfer.state.check {
                             CodeText(check: check).font(.subheadline.weight(.semibold))
                             Text(check.isNamesake ? L10n.namesake : L10n.compareCode).font(.footnote).foregroundStyle(.secondary)
+                        } else if let note = transfer.state.note {
+                            Text(note).font(.footnote).foregroundStyle(.secondary)
                         }
                     } else {
                         Text("\(transfer.from) is sending \(transfer.title)", comment: "%1$@ device name, %2$@ a file name or “3 files”").font(.headline).lineLimit(2)

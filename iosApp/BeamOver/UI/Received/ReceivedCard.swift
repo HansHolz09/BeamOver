@@ -57,7 +57,7 @@ struct ReceivedCard: View, Equatable {
                 #endif
             }
             if item.isText {
-                Text(RenderedText.of(item))
+                Text(RenderedText.of(item, lines: 6))
                     .lineLimit(6)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(.rect)

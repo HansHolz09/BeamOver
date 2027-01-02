@@ -257,6 +257,7 @@
     <string name="error_bluetooth_disconnected">藍牙連線中斷</string>
     <string name="error_bluetooth_off">藍牙已關閉</string>
     <string name="error_send_failed">傳送失敗</string>
+    <string name="ls_namesake">此 LocalSend 裝置與您認識的另一台裝置同名。</string>
     <string name="ls_receive_failed">接收失敗</string>
     <string name="ls_peer_busy">%1$s 忙碌中</string>
     <string name="ls_too_many_pins">PIN 碼錯誤次數過多</string>

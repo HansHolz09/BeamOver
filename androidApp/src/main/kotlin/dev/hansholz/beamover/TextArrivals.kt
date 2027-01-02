@@ -15,9 +15,11 @@ internal class TextArrivals(private val history: History, private val clock: () 
     private val _announced = MutableSharedFlow<ReceivedItem>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
     val announced: SharedFlow<ReceivedItem> = _announced
 
-    /** Never waits. False if strangers have called often enough: the text is in the history only. */
-    fun arrived(item: ReceivedItem): Boolean {
-        val heard = synchronized(alerts) { alerts.admits(clock(), item.stranger) }
+    /** Ask once per text, it counts. False if strangers have called often enough. */
+    fun admits(stranger: String?): Boolean = synchronized(alerts) { alerts.admits(clock(), stranger) }
+
+    /** Never waits. Not [heard], the text is in the history only. */
+    fun arrived(item: ReceivedItem, heard: Boolean = admits(item.stranger)): Boolean {
         history.add(item, copy = heard)
         if (!heard) {
             Log.i("BeamOver", "too many texts of strangers: ${item.id} only goes to the history")

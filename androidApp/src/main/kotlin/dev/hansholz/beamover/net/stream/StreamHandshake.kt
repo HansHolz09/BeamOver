@@ -24,7 +24,7 @@ import kotlinx.coroutines.sync.Semaphore
 
 private const val TAG = "BeamOver"
 /** So many connections prove themselves at a time; further ones wait. */
-private const val SIDE_BY_SIDE = 8
+internal const val SIDE_BY_SIDE = 16
 
 /** [StreamKeys] over a connection. Both calls block: the caller closes the connection at its deadline. */
 internal object StreamHandshake {

@@ -35,13 +35,16 @@ class KnownDevices(val all: List<KnownDevice> = emptyList()) {
     } ?: false
 
     /**
-     * Whether [id] is new to us, but calls itself like a BeamOver device we know: that one was set up anew,
-     * or somebody poses as it. The cards of both sides then say so.
+     * Whether [id] is new to us, but calls itself like a device we know: that one was set up anew,
+     * or somebody poses as it. The cards of both sides then say so. A LocalSend device has no code to compare:
+     * it stays new until the user trusts it.
      */
     fun isNamesake(id: String, name: String, contacts: Contacts): Boolean {
-        if (rule(id) != null || contacts.find(id) != null) return false
+        val isLocalSend = id.startsWith(LOCAL_SEND)
+        val isNew = rule(id).let { it == null || (isLocalSend && it == DeviceRule.ASK) }
+        if (!isNew || contacts.find(id) != null) return false
         val look = lookOf(name).ifEmpty { return false }
-        val known = all.filter { !it.isLocalSend }.map { it.name } + contacts.all.map { it.name }
+        val known = all.filter { it.key != id && (isLocalSend || !it.isLocalSend) }.map { it.name } + contacts.all.map { it.name }
         return known.any { lookOf(it).equals(look, ignoreCase = true) }
     }
 

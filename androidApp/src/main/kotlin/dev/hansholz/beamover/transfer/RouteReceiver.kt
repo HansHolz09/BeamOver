@@ -11,6 +11,7 @@ import dev.hansholz.beamover.core.BeamOverMessage
 import dev.hansholz.beamover.core.Caps
 import dev.hansholz.beamover.core.FailureCode
 import dev.hansholz.beamover.core.Format
+import dev.hansholz.beamover.core.Ipv4
 import dev.hansholz.beamover.core.Platform
 import dev.hansholz.beamover.core.Route
 import dev.hansholz.beamover.core.RoutePlanner
@@ -132,10 +133,14 @@ private class RouteReceive(
 
     private suspend fun receiveLan() {
         val endpoint = requireNotNull(offer.endpoint)
+        val networks = Net.wifiNetworks(app)
+        // The sender must not make us connect anywhere else.
+        val addresses = endpoint.addresses.filter { Ipv4.isIn(it, networks) }
+        if (addresses.isEmpty()) throw TryNext(unseen = false, IOException("none of ${endpoint.addresses} is in $networks"))
         // Bind to the Wi-Fi that holds the address: cellular may be the default network.
-        val factories = endpoint.addresses.associateWith { Net.wifiNetworkFor(app, it)?.socketFactory }
+        val factories = addresses.associateWith { Net.wifiNetworkFor(app, it)?.socketFactory }
         val conduit = try {
-            Tcp.connect(endpoint.addresses, endpoint.port, keys, LAN_CONNECT_MS, factoryFor = factories::get)
+            Tcp.connect(addresses, endpoint.port, keys, LAN_CONNECT_MS, factoryFor = factories::get)
         } catch (e: IOException) {
             throw TryNext(unseen = false, e) // same subnet, but unreachable (guest Wi-Fi, client isolation)
         }

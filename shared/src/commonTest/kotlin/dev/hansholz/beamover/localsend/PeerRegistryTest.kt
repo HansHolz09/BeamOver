@@ -31,6 +31,25 @@ class PeerRegistryTest {
         assertEquals(5, registry.sightings)
     }
 
+    @Test fun anUnprovenSightingOnlyKeepsAProvenPeerAlive() {
+        val registry = PeerRegistry()
+        registry.record(sighting("BBBB", "192.168.1.20", alias = "Laptop", verified = true))
+        assertFalse(registry.record(sighting("BBBB", "192.168.1.20", alias = "Forged", now = 2).copy(beamOverId = "01234567")))
+        val peer = registry.peers().single()
+        assertEquals("Laptop", peer.alias)
+        assertNull(peer.beamOverId)
+        assertEquals(2, peer.lastSeenMillis)
+    }
+
+    @Test fun inventedPeersHaveABound() {
+        val registry = PeerRegistry()
+        for (i in 0..PeerRegistry.MAX_PEERS) registry.record(sighting("A$i", "192.168.1.20"))
+        assertEquals(PeerRegistry.MAX_PEERS, registry.peers().size)
+        assertTrue(registry.record(sighting("BBBB", "192.168.1.21", verified = true)), "a proven one still gets in")
+        assertEquals(PeerRegistry.MAX_PEERS, registry.peers().size)
+        assertNull(registry.peer("A0"))
+    }
+
     @Test fun registrySnapshotIsIndependent() {
         val registry = PeerRegistry()
         registry.record(sighting("BBBB", "192.168.1.20"))

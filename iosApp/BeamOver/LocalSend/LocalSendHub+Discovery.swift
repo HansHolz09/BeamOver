@@ -49,12 +49,17 @@ extension LocalSendHub {
             multicastHeard = true
             localSendLog.debug("Multicast heard after \(localSendNow() - self.discoveryStarted) ms")
         }
-        let action = LocalSendBridge.shared.onDatagram(local: receiver.local, datagram: data, sourceAddress: source,
+        let action = LocalSendBridge.shared.onDatagram(local: receiver.local, datagram: data, sourceAddress: source, networks: Interfaces.wifiNetworks(),
                                                        serverRunning: server != nil && receives, nowMillis: localSendNow())
         if let peer = action.peer { record(peer) }
-        if let answer = action.answer, let identity {
+        // Whoever is turned away announces itself again.
+        if let answer = action.answer, let identity, answering < Self.maxAnswering {
             let local = receiver.local
-            Task { await self.answer(answer, local: local, identity: identity, run: run) }
+            answering += 1
+            Task {
+                await self.answer(answer, local: local, identity: identity, run: run)
+                answering -= 1
+            }
         }
     }
 

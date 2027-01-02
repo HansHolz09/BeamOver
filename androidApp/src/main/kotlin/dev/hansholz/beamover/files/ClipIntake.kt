@@ -101,17 +101,18 @@ internal object ClipIntake {
             // Its shape only, never the contents.
             Log.i("BeamOver", "paste: " + (0 until clip.description.mimeTypeCount).joinToString { clip.description.getMimeType(it) } + " → " +
                 items.joinToString { "text=${it.text?.length} html=${it.htmlText?.length} uri=${it.uri?.scheme} intent=${it.intent != null}" })
-            choose(items.map { part(context.contentResolver, it) })
+            choose(items.map { part(context, it) })
         } ?: Pasted.Unsupported
     }
 
     /** Asks the provider: not on the main thread. */
-    internal fun part(resolver: ContentResolver, item: ClipData.Item): ClipPart {
+    internal fun part(context: Context, item: ClipData.Item): ClipPart {
+        val resolver = context.contentResolver
         val uri = item.uri
         var text = item.text?.toString()
         var html = item.htmlText
         var name: String? = null
-        if (uri?.scheme == ContentResolver.SCHEME_CONTENT) {
+        if (uri != null && PickedFiles.isShareable(context, uri)) {
             name = runCatching {
                 resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                     ?.use { if (it.moveToFirst()) it.getString(0) else null }

@@ -40,7 +40,7 @@ class LocalSendDiscoveryTest {
 
     private fun datagram(json: String, from: String = "192.168.1.20", serverRunning: Boolean = true): DatagramAction {
         val data = bytes(json)
-        return LocalSendDiscovery.onDatagram(self, data, data.size, from, serverRunning, 5)
+        return LocalSendDiscovery.onDatagram(self, data, data.size, from, listOf("192.168.1.5/24"), serverRunning, 5)
     }
 
     @Test fun announcementIsAnsweredWithPinnedRegisterAndUdpFallback() {
@@ -95,6 +95,9 @@ class LocalSendDiscoveryTest {
         assertTrue(ignored(datagram("""{"alias":"Old","deviceModel":"Windows","deviceType":"desktop","fingerprint":"DDDD","announcement":true}""")), "protocol 1")
         assertTrue(ignored(datagram("hello")))
         assertTrue(ignored(datagram("")))
+        val peer = """{"alias":"L","version":"2.2","fingerprint":"CCCC","port":53317,"protocol":"https","announce":true}"""
+        for (source in listOf("8.8.8.8", "192.168.2.20", "fe80::1")) assertTrue(ignored(datagram(peer, from = source)), "a forged source")
+        for (fingerprint in listOf("C\\nC", "C\\tC", "C C", "C".repeat(129))) assertTrue(ignored(datagram(peer.replace("CCCC", fingerprint))), fingerprint)
     }
 
     @Test fun registerResponseBecomesAPeer() {

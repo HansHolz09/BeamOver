@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Where received files go: Files › On My iPhone › BeamOver on iOS, ~/Downloads on a Mac.
 enum ReceivedFolder {
@@ -39,6 +40,7 @@ struct ReceivedItem: Codable, Identifiable, Hashable {
 final class History {
     private(set) var items: [ReceivedItem] = []
     private let file = History.file
+    private var aside: URL { file.appendingPathExtension("bad") }
 
     /// A subfolder on a Mac, where Application Support is shared by all apps outside the sandbox.
     nonisolated static var file: URL {
@@ -77,7 +79,7 @@ final class History {
             if !arrived.isEmpty { save(items) }
         } catch {
             beamOverLog.error("History: cannot decode \(data.count) bytes, kept as history.json.bad: \(error, privacy: .public)")
-            try? data.write(to: file.appendingPathExtension("bad"), options: .atomic)
+            try? data.write(to: aside, options: .atomic)
         }
     }
 
@@ -88,13 +90,22 @@ final class History {
         if AutoCopy.isOn && !silently { AutoCopy.copy(item) }
     }
     func remove(_ item: ReceivedItem) { load(); save(items.filter { $0.id != item.id }) }
-    func clear() { load(); save([]) }
+    func clear() {
+        load()
+        save([])
+        let aside = aside
+        Self.writer.async { try? FileManager.default.removeItem(at: aside) }
+    }
 
     /// Off the main thread: a receive finishing must not stall the animations it starts.
     private static let writer = DispatchQueue(label: "dev.hansholz.beamover.history", qos: .utility)
 
+    private let unsaved = OSAllocatedUnfairLock<[ReceivedItem]?>(initialState: nil)
+
     private static let limit = 60
     private static let textsPerStranger = 20
+    /// Every change writes the whole history, and it lives in memory.
+    private static let maxCharacters = 4_000_000
 
     /// Texts arrive without a question, and ids cost nothing. So a full list first loses the oldest texts of strangers: together they take
     /// at most the place of one other entry.
@@ -105,18 +116,29 @@ final class History {
             texts[stranger, default: 0] += 1
             return texts[stranger, default: 0] <= textsPerStranger
         }
-        while kept.count > limit {
-            kept.remove(at: kept.dropFirst().lastIndex { $0.stranger != nil } ?? kept.count - 1)
+        var characters = kept.reduce(0) { $0 + size(of: $1) }
+        while kept.count > limit || (kept.count > 1 && characters > maxCharacters) {
+            characters -= size(of: kept.remove(at: kept.dropFirst().lastIndex { $0.stranger != nil } ?? kept.count - 1))
         }
         return kept
     }
 
+    private static func size(of item: ReceivedItem) -> Int { (item.plain?.utf16.count ?? 0) + (item.html?.utf16.count ?? 0) }
+
     private func save(_ new: [ReceivedItem]) {
         items = Self.trimmed(new)
         guard loaded else { return }
-        let snapshot = items
-        let file = file
-        Self.writer.async {
+        // One write at a time waits, with the newest state: texts of strangers may arrive faster than the disk takes them.
+        let isWaiting = unsaved.withLock { [items] waiting in
+            defer { waiting = items }
+            return waiting != nil
+        }
+        if isWaiting { return }
+        Self.writer.async { [file, unsaved] in
+            let snapshot = unsaved.withLock { waiting in
+                defer { waiting = nil }
+                return waiting
+            }
             try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try? JSONEncoder().encode(snapshot).write(to: file, options: .atomic)
         }

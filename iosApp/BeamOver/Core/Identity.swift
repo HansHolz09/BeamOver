@@ -137,7 +137,8 @@ final class Identity {
     func isStranger(_ key: String) -> Bool { rule(for: key) == nil && isNewContact(key) }
 
     /// A device we don't know, under the name of one we do.
-    func isNamesake(_ peer: PeerInfo) -> Bool { knownDevices.isNamesake(id: peer.id, name: peer.name, contacts: contacts) }
+    func isNamesake(_ peer: PeerInfo) -> Bool { isNamesake(peer.id, name: peer.name) }
+    func isNamesake(_ key: String, name: String) -> Bool { knownDevices.isNamesake(id: key, name: name, contacts: contacts) }
 
     func forget(_ key: String) {
         knownDevices = knownDevices.without(key: key)

@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
             engine.ble.pauseScanning()
             engine.localSend.setVisible(false)
             engine.lan.setVisible(false)
+            if (!isChangingConfigurations && !BeamOverService.isRunning) engine.ble.hide()
         }
         // The process may be killed from this point on.
         engine.history.flush()

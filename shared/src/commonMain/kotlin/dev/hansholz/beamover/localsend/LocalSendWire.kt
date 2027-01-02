@@ -25,9 +25,13 @@ object LocalSendWire {
         explicitNulls = false
     }
 
+    private const val MAX_FINGERPRINT = 128
+
     private val errorSerializer = MapSerializer(String.serializer(), String.serializer())
 
+    /** Null also for a fingerprint that is none: peers are stored and compared by it, so it must not be just any text. */
     fun decodeDeviceInfo(body: ByteArray): DeviceInfo? = decode(DeviceInfo.serializer(), body)
+        ?.takeIf { info -> info.fingerprint.length <= MAX_FINGERPRINT && info.fingerprint.all { it in '!'..'~' } }
 
     /** Body of a register request and the `info` of prepare-upload: everything except the multicast flags. */
     fun encodeRegister(info: DeviceInfo): ByteArray = encode(DeviceInfo.serializer(), info.copy(announce = null, announcement = null))
@@ -51,7 +55,7 @@ object LocalSendWire {
      */
     fun decodePrepareUploadRequest(body: ByteArray): PrepareUploadRequest? {
         val request = decode(PrepareUploadRequest.serializer(), body) ?: return null
-        return request.copy(files = request.files.mapValues { (id, file) -> file.copy(id = id, fileName = nfc(file.fileName)) })
+        return request.copy(files = IdMap(request.files.map { (id, file) -> id to file.copy(id = id, fileName = nfc(file.fileName)) }))
     }
 
     fun encodePrepareUploadResponse(response: PrepareUploadResponse): ByteArray = encode(PrepareUploadResponse.serializer(), response)

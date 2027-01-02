@@ -53,6 +53,8 @@ struct IncomingTransfer: Equatable, Identifiable {
     var offersOnce = false
     /// The sender can be told apart from others by an id or fingerprint.
     var canBlock = false
+    /// Strangers have asked too often: shown without a sound.
+    var isQuiet = false
     var id: String { sessionId }
 }
 

@@ -37,8 +37,8 @@ object LocalSendFiles {
      */
     fun safeRelativePath(fileName: String): String {
         val segments = nfc(fileName).split('/', '\\')
-            .map { segment -> segment.filter(Format::isNameChar).trim().trimEnd('.') }
-            .filter { it.isNotEmpty() && it != "." && it != ".." }
+            .map { segment -> segment.filter(Format::isNameChar).trim { it == '.' || it.isWhitespace() } }
+            .filter { it.isNotEmpty() }
             .map { Format.capName(it) } // file systems allow 255 bytes per name
             .takeLast(MAX_PATH_DEPTH) // the file name itself always stays
         return segments.joinToString("/").ifEmpty { "file" }

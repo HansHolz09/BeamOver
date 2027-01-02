@@ -101,7 +101,11 @@ final class LocalSendModel {
         let name: String
         /// The client certificate proved the fingerprint.
         let verified: Bool
+        let isNamesake: Bool
     }
+
+    /// An offer ends with its connection, so a stranger could ask again every second.
+    @ObservationIgnored let questionAlerts = TextAlerts()
 
     /// LocalSend itself waits without limit.
     static let decisionWait: Double = 600
@@ -306,7 +310,7 @@ final class LocalSendModel {
             let stranger = text.verified ? key : text.remoteAddress
             let item = ReceivedItem(id: UUID().uuidString.lowercased(), time: Date(), from: text.sender.displayName, plain: text.text, html: nil,
                                     stranger: isKnown ? nil : stranger)
-            engine?.arrived(item)
+            if let engine { engine.arrived(item, admitted: engine.admitsText(of: item.stranger)) }
         case .progress(let sessionId, let done, let total):
             update(sessionId, .moving(done, total, confirming: L10n.saving))
             reportProgress()

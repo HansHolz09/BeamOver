@@ -266,6 +266,7 @@
     <string name="error_bluetooth_disconnected">З’єднання Bluetooth втрачено</string>
     <string name="error_bluetooth_off">Bluetooth вимкнено</string>
     <string name="error_send_failed">Помилка надсилання</string>
+    <string name="ls_namesake">Цей пристрій LocalSend має назву іншого знайомого вам пристрою.</string>
     <string name="ls_receive_failed">Помилка отримання</string>
     <string name="ls_peer_busy">Пристрій %1$s зайнятий</string>
     <string name="ls_too_many_pins">Забагато неправильних PIN-кодів</string>

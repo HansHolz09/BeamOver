@@ -18,6 +18,8 @@ final class IncomingPanel: IncomingListener {
         state.offers.removeAll { $0.id == id }
     }
 
+    func entriesRemoved(_ ids: Set<String>) {}
+
     func textArrived(_ item: ReceivedItem) {
         state.text = item
     }
@@ -178,7 +180,7 @@ struct ArrivedTextCard: View {
                         .buttonStyle(.borderless)
                 }
             }
-            Text(RenderedText.of(item))
+            Text(RenderedText.of(item, lines: 5))
                 .lineLimit(5)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)

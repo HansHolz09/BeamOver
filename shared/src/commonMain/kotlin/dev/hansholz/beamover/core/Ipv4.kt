@@ -16,6 +16,12 @@ object Ipv4 {
         }
     }
 
+    /** Whether [address] lies in one of [networks]. */
+    fun isIn(address: String, networks: List<String>): Boolean {
+        val value = parse(address) ?: return false
+        return networks.mapNotNull(::parseNetwork).any { (network, prefix) -> (value and mask(prefix)) == (network and mask(prefix)) }
+    }
+
     /** The addresses of [networks] without their prefixes. */
     fun addressesOf(networks: List<String>): List<String> = networks.map(::addressOf).filter(::isAddress)
 

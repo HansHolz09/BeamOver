@@ -62,7 +62,10 @@ class History(
         if (copy) autoCopy(item)
     }
     @Synchronized fun remove(id: String) = save(_items.value.filter { it.id != id })
-    @Synchronized fun clear() = save(emptyList())
+    @Synchronized fun clear() {
+        save(emptyList())
+        io.execute { aside(context).delete() }
+    }
 
     /** Undo of [remove] or [clear]. Not copied again, even with "Copy received items" on. */
     @Synchronized fun restore(removed: List<ReceivedItem>) {
@@ -152,8 +155,10 @@ class History(
 
         private var unread = false
 
+        private fun aside(context: Context) = File(context.filesDir, "$NAME.bad")
+
         private fun setAside(context: Context) {
-            if (!File(context.filesDir, NAME).renameTo(File(context.filesDir, "$NAME.bad"))) Log.w("BeamOver", "history: cannot set aside")
+            if (!File(context.filesDir, NAME).renameTo(aside(context))) Log.w("BeamOver", "history: cannot set aside")
         }
 
         @OptIn(ExperimentalSerializationApi::class) // encodeToStream: without a String and a ByteArray of everything

@@ -5,6 +5,7 @@ import dev.hansholz.beamover.CodedException
 import dev.hansholz.beamover.R
 import dev.hansholz.beamover.Texts
 import dev.hansholz.beamover.crypto.StreamKeys
+import dev.hansholz.beamover.localsend.ConnectionLimiter
 import dev.hansholz.beamover.net.blocking
 import dev.hansholz.beamover.net.monotonicMillis
 import dev.hansholz.beamover.net.socketOrPlain
@@ -41,6 +42,8 @@ object Tcp {
     /** For all three messages, on both sides. */
     private const val HANDSHAKE_MS = 5_000L
     private const val CONNECT_ATTEMPT_MS = 2_500L
+    /** A single device must not take all [SIDE_BY_SIDE] places; the peer itself needs a few for its parallel attempts. */
+    private const val PER_ADDRESS = 6
 
     fun listen(): ServerSocket = ServerSocket().apply {
         reuseAddress = true
@@ -48,20 +51,30 @@ object Tcp {
     }
 
     /** [deadline] ([monotonicMillis]) is re-read on every round, so callers can extend it. */
-    internal suspend fun accept(server: ServerSocket, keys: StreamKeys, deadline: () -> Long): Conduit = acceptPeer(
-        next = {
-            val left = deadline() - monotonicMillis()
-            if (left <= 0) throw IOException(Texts.get(R.string.error_peer_not_connected))
-            server.soTimeout = left.coerceAtMost(1_000).toInt().coerceAtLeast(1)
-            try { server.accept() } catch (_: SocketTimeoutException) { null }
-        },
-        handshake = { socket ->
-            blocking(socket, HANDSHAKE_MS) {
-                tune(socket)
-                Conduit.of(socket, StreamHandshake.accepting(keys, socket.getInputStream(), socket.getOutputStream()))
-            }.also { Log.d(TAG, "accept: connected from ${socket.inetAddress}") }
-        },
-    )
+    internal suspend fun accept(server: ServerSocket, keys: StreamKeys, deadline: () -> Long): Conduit {
+        val limiter = ConnectionLimiter(SIDE_BY_SIDE, PER_ADDRESS)
+        fun address(socket: Socket) = socket.inetAddress?.hostAddress.orEmpty()
+        return acceptPeer(
+            next = {
+                val left = deadline() - monotonicMillis()
+                if (left <= 0) throw IOException(Texts.get(R.string.error_peer_not_connected))
+                server.soTimeout = left.coerceAtMost(1_000).toInt().coerceAtLeast(1)
+                val socket = try { server.accept() } catch (_: SocketTimeoutException) { null }
+                socket?.takeIf { synchronized(limiter) { limiter.acquire(address(it)) } }.also { if (it == null) socket?.close() }
+            },
+            handshake = { socket ->
+                val address = address(socket)
+                try {
+                    blocking(socket, HANDSHAKE_MS) {
+                        tune(socket)
+                        Conduit.of(socket, StreamHandshake.accepting(keys, socket.getInputStream(), socket.getOutputStream()))
+                    }.also { Log.d(TAG, "accept: connected from $address") }
+                } finally {
+                    synchronized(limiter) { limiter.release(address) }
+                }
+            },
+        )
+    }
 
     /**
      * Retried until [timeoutMs]: the peer's hotspot may still be handing out DHCP leases. All attempts are awaited before

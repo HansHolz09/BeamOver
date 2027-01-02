@@ -26,6 +26,7 @@ final class Notifier: NSObject {
     @ObservationIgnored private var posted: Set<String> = []
 
     private static let askedKey = "notificationsAsked"
+    private static let maxText = 1_000
 
     private enum Category {
         static let offer = "offer"
@@ -41,7 +42,6 @@ final class Notifier: NSObject {
     }
 
     private enum Key {
-        static let plain = "plain"
         static let paths = "paths"
     }
 
@@ -53,11 +53,11 @@ final class Notifier: NSObject {
         center.delegate = self
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Category.offer, actions: [
-                UNNotificationAction(identifier: Action.accept, title: String(localized: "Accept")),
+                UNNotificationAction(identifier: Action.accept, title: String(localized: "Accept"), options: .authenticationRequired),
                 UNNotificationAction(identifier: Action.decline, title: String(localized: "Decline"), options: .destructive),
             ], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.text, actions: [
-                UNNotificationAction(identifier: Action.copy, title: String(localized: "Copy")),
+                UNNotificationAction(identifier: Action.copy, title: String(localized: "Copy"), options: .authenticationRequired),
             ], intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.files, actions: [
                 UNNotificationAction(identifier: Action.reveal, title: String(localized: "Show in Finder")),
@@ -133,20 +133,22 @@ final class Notifier: NSObject {
         if let check = transfer.state.check {
             content.body += "\n" + L10n.code(check.code)
             if check.isNamesake { content.body += "\n" + L10n.namesake }
+        } else if let note = transfer.state.note {
+            content.body += "\n" + note
         }
         content.categoryIdentifier = Category.offer
-        content.sound = .default
+        content.sound = transfer.isQuiet ? nil : .default
         return UNNotificationRequest(identifier: offer.id, content: content, trigger: nil)
     }
 
-    private func respond(id: String, category: String, action: String, plain: String?, paths: [String]) {
+    private func respond(id: String, category: String, action: String, paths: [String]) {
         switch action {
         case Action.accept:
             presenter.answer(id, .accept)
         case Action.decline:
             presenter.answer(id, .decline)
         case Action.copy:
-            RichTextBridge.copy(plain: plain ?? "", html: nil)
+            if let plain = engine.history.items.first(where: { $0.id == id })?.plain { RichTextBridge.copy(plain: plain, html: nil) }
         case Action.reveal:
             FileActions.reveal(paths.map { URL(fileURLWithPath: $0) })
         case UNNotificationDefaultActionIdentifier:
@@ -175,10 +177,9 @@ extension Notifier: IncomingListener {
         post {
             let content = UNMutableNotificationContent()
             content.title = String(localized: "From \(item.from)", comment: "Title of a received text; %@ is the sender's device name")
-            content.body = item.plain ?? ""
+            content.body = String((item.plain ?? "").prefix(Self.maxText))
             content.categoryIdentifier = Category.text
             content.sound = .default
-            content.userInfo = [Key.plain: item.plain ?? ""]
             return UNNotificationRequest(identifier: item.id, content: content, trigger: nil)
         }
     }
@@ -207,6 +208,10 @@ extension Notifier: IncomingListener {
         }
     }
 
+    func entriesRemoved(_ ids: Set<String>) {
+        center.removeDeliveredNotifications(withIdentifiers: Array(ids))
+    }
+
     func windowsChanged(inFront: Bool) {
         if inFront {
             removeOffers()
@@ -227,10 +232,9 @@ extension Notifier: UNUserNotificationCenterDelegate {
         let id = request.identifier
         let category = request.content.categoryIdentifier
         let action = response.actionIdentifier
-        let plain = request.content.userInfo[Key.plain] as? String
         let paths = request.content.userInfo[Key.paths] as? [String] ?? []
         await MainActor.run {
-            respond(id: id, category: category, action: action, plain: plain, paths: paths)
+            respond(id: id, category: category, action: action, paths: paths)
         }
     }
 }

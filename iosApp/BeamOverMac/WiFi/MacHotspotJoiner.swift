@@ -110,6 +110,8 @@ final class HotspotLease {
         let before = Set(Interfaces.wifiNetworks())
         let state = await WiFi.state()
         previous = state
+        // Nothing to join, and above all nothing to leave afterwards.
+        if state.ssid == ssid { return Interfaces.gatewayCandidates(of: Array(before)) }
         beamOverLog.info("Mac join: before \(state.description, privacy: .public), networks \(before.sorted().joined(separator: ", "), privacy: .public), location \(named), private API \(WLANPrivate.summary, privacy: .public)")
         let deadline = Date().addingTimeInterval(60)
         var attempt = 1

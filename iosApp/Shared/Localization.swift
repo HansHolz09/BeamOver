@@ -122,6 +122,9 @@ enum L10n {
     static var compareCode: String {
         String(localized: "Same code on both devices? Then nobody is in between.", comment: "Below the code on an incoming offer of an unknown device: comparing it shows whether somebody listens in")
     }
+    static var localSendNamesake: String {
+        String(localized: "This LocalSend device has the name of another device you know.", comment: "Shown on the question of a LocalSend device BeamOver doesn't know, but whose name belongs to one it knows")
+    }
     static var namesake: String {
         String(localized: "New device with a known name. Compare the code.", comment: "Warning on a transfer with a device BeamOver doesn't know, but whose name belongs to one it knows")
     }

@@ -21,7 +21,6 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicInteger
-import javax.net.SocketFactory
 import javax.net.ssl.SSLPeerUnverifiedException
 import javax.net.ssl.SSLSocket
 import kotlin.random.Random
@@ -80,7 +79,7 @@ class LocalSendLoopbackTest {
     }
 
     private fun connect(expected: String? = serverIdentity.fingerprint, timeout: Int = 5_000) =
-        clientTls.connect("127.0.0.1", server.port, true, expected, timeout, SocketFactory.getDefault(), null)
+        clientTls.connect("127.0.0.1", server.port, true, expected, timeout, Socket(), null)
 
     private fun sender(listener: SendListener = TestListener()) = LsSend(clientInfo, peer, { connect(timeout = it) }, listener)
 
@@ -344,7 +343,7 @@ class LocalSendLoopbackTest {
         val failures = AtomicInteger()
         val second = LsServer(flaky, tls, desk, host, scope) { failures.incrementAndGet() }
         val info = HttpCodec.request("GET", "127.0.0.1", second.port, LocalSend.PATH_INFO, null, ByteArray(0), keepAlive = false)
-        val reply = clientTls.connect("127.0.0.1", second.port, true, serverIdentity.fingerprint, 5_000, SocketFactory.getDefault(), null).use { it.exchange(info, "GET") }
+        val reply = clientTls.connect("127.0.0.1", second.port, true, serverIdentity.fingerprint, 5_000, Socket(), null).use { it.exchange(info, "GET") }
         assertEquals(200, reply.status)
         second.close()
         delay(100.milliseconds)
@@ -414,7 +413,7 @@ class LocalSendLoopbackTest {
         }
 
         suspend fun send(files: List<SendFile>, stallMs: Int = 30_000) = LsSend(clientInfo, peer.copy(port = listener.localPort), { timeout ->
-            clientTls.connect("127.0.0.1", listener.localPort, true, serverIdentity.fingerprint, timeout, SocketFactory.getDefault(), null)
+            clientTls.connect("127.0.0.1", listener.localPort, true, serverIdentity.fingerprint, timeout, Socket(), null)
         }, TestListener(), stallMs).files { files }
 
         override fun close() {
@@ -548,7 +547,7 @@ class LocalSendLoopbackTest {
         }
 
         fun sender() = LsSend(clientInfo, peer.copy(port = listener.localPort), { timeout ->
-            clientTls.connect("127.0.0.1", listener.localPort, true, serverIdentity.fingerprint, timeout, SocketFactory.getDefault(), null)
+            clientTls.connect("127.0.0.1", listener.localPort, true, serverIdentity.fingerprint, timeout, Socket(), null)
         }, TestListener())
 
         override fun close() {

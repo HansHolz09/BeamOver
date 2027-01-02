@@ -12,6 +12,8 @@ final class LocalSendServer: @unchecked Sendable {
     /// Guarded by `lock`.
     private let limiter = ConnectionLimiter()
     private var closed = false
+    /// The real names of the outermost folders a session has sent.
+    private var folders: (sessionId: String, names: [String: String]) = ("", [:])
 
     private static let requestIdle: Double = 30
     /// For all of a JSON body: a client that sends a byte now and then would keep the only place for large ones.
@@ -48,6 +50,8 @@ final class LocalSendServer: @unchecked Sendable {
     private static func start(identity: LocalSendIdentity, port: NWEndpoint.Port?, hub: LocalSendHub,
                               onFailure: @escaping @Sendable () -> Void) async throws -> LocalSendServer {
         let parameters = LocalSendNet.parameters(tls: LocalSendTLS.server(identity))
+        // One device can have any number of IPv6 addresses, and the limits count by address. LocalSend itself only uses IPv4.
+        (parameters.defaultProtocolStack.internetProtocol as? NWProtocolIP.Options)?.version = .v4
         let listener = try port.map { try NWListener(using: parameters, on: $0) } ?? NWListener(using: parameters)
         let pending = Pending<Void>()
         // Accepted connections wait here until the server object exists.
@@ -314,7 +318,7 @@ final class LocalSendServer: @unchecked Sendable {
             var saved: ReceivedFile?
             if status == .saved {
                 if let modified = ticket.modifiedMillis { Self.setModified(temporary, millis: modified.int64Value) }
-                let target = try Self.claim(temporary, for: ticket.relativePath)
+                let target = try claim(temporary, for: ticket)
                 partial = target.url
                 saved = ReceivedFile(name: target.url.lastPathComponent, size: written, mime: ticket.file.fileType, path: target.path)
             } else {
@@ -349,15 +353,35 @@ final class LocalSendServer: @unchecked Sendable {
         }
     }
 
-    /// Keeps the folders the sender included.
-    private static func claim(_ temporary: URL, for relativePath: String) throws -> (url: URL, path: String) {
-        var folders = relativePath.split(separator: "/").map(String.init)
+    /// Keeps the folders the sender included, but never adds to one that was there before.
+    private func claim(_ temporary: URL, for ticket: UploadTicket) throws -> (url: URL, path: String) {
+        var folders = ticket.relativePath.split(separator: "/").map(String.init)
         let name = Format.shared.safeFileName(name: folders.popLast() ?? "", fallback: L10n.fileFallbackName)
+        if let outermost = folders.first { folders[0] = try folder(outermost, of: ticket.sessionId) }
         var directory = ReceivedFolder.url
         for folder in folders { directory.appendPathComponent(folder, isDirectory: true) }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = try ReceivedFiles.publish(temporary, in: directory, name: name)
         return (url, (folders + [url.lastPathComponent]).joined(separator: "/"))
+    }
+
+    /// Files arrive side by side, so the folder itself decides who was first.
+    private func folder(_ name: String, of sessionId: String) throws -> String {
+        try lock.withLock {
+            if folders.sessionId != sessionId { folders = (sessionId, [:]) }
+            if let known = folders.names[name] { return known }
+            var n = 1
+            while true {
+                let candidate = n == 1 ? name : "\(name) (\(n))"
+                if mkdir(ReceivedFolder.url.appendingPathComponent(candidate).path, 0o777) == 0 {
+                    folders.names[name] = candidate
+                    return candidate
+                }
+                let code = errno
+                guard code == EEXIST, n < 10_000 else { throw POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO) }
+                n += 1
+            }
+        }
     }
 
     private func respond(_ stream: LocalSendStream, _ reply: HttpReply, keepAlive: Bool) async throws {

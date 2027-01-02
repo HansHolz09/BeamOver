@@ -113,16 +113,16 @@ class FileReceiverTest {
         receiver.onOffer(first, offer())
         receiver.onOffer(second, offer())
         accept()
-        card(Phase.CONNECTING)
+        card(Phase.WAITING)
         // Asked before the other one was accepted.
         accept("Tablet")
         assertEquals(FailureCode.NO_SPACE.wire, assertIs<BeamOverMessage.Failure>(second.sent.receive()).code)
         // Its end makes room again.
-        receiver.cancelIncoming(card(Phase.CONNECTING).sessionId)
+        receiver.cancelIncoming(card(Phase.WAITING).sessionId)
         val third = Inbound(phone.copy(id = "ee", name = "Other"))
         receiver.onOffer(third, offer())
         accept("Other")
-        card(Phase.CONNECTING, "Other")
+        card(Phase.WAITING, "Other")
     }
 
     private suspend fun Inbound.refusal() = assertIs<BeamOverMessage.Failure>(withTimeout(5_000.milliseconds) { sent.receive() }).code

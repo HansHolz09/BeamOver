@@ -102,7 +102,7 @@ internal class LanDiscovery(
                 onFailed()
             }
             override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) = Unit
-            override fun onServiceFound(found: NsdServiceInfo) = follow(found)
+            override fun onServiceFound(found: NsdServiceInfo) = follow(lan, found)
             override fun onServiceLost(lost: NsdServiceInfo) = forget(lost.serviceName)
         }
         multicast = wifi?.createMulticastLock("beamover-lan")?.apply { setReferenceCounted(false); runCatching { acquire() } }
@@ -147,11 +147,11 @@ internal class LanDiscovery(
         multicast = null
     }
 
-    private fun follow(found: NsdServiceInfo) {
+    private fun follow(lan: Lan, found: NsdServiceInfo) {
         val name = found.serviceName ?: return
         if (Build.VERSION.SDK_INT >= 34) {
             if (infoCallbacks.containsKey(name)) return
-            val callback = infoCallback(name)
+            val callback = infoCallback(lan, name)
             infoCallbacks[name] = callback
             runCatching { nsd?.registerServiceInfoCallback(found, executor, callback) }.onFailure { infoCallbacks.remove(name) }
         } else {
@@ -161,16 +161,16 @@ internal class LanDiscovery(
                 repeat(RESOLVE_ATTEMPTS) { attempt ->
                     if (attempt > 0) delay(RESOLVE_PAUSE_MS.milliseconds)
                     if (name !in announced) return@launch // gone, or discovery ended
-                    resolving.withLock { resolve(found) }?.let { take(name, it); return@launch }
+                    resolving.withLock { resolve(found) }?.let { take(lan, name, it); return@launch }
                 }
             }
         }
     }
 
     @RequiresApi(34)
-    private fun infoCallback(name: String) = object : NsdManager.ServiceInfoCallback {
+    private fun infoCallback(lan: Lan, name: String) = object : NsdManager.ServiceInfoCallback {
         override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) { infoCallbacks.remove(name) }
-        override fun onServiceUpdated(updated: NsdServiceInfo) = take(name, updated)
+        override fun onServiceUpdated(updated: NsdServiceInfo) = take(lan, name, updated)
         override fun onServiceLost() = forget(name)
         override fun onServiceInfoCallbackUnregistered() = Unit
     }
@@ -188,13 +188,13 @@ internal class LanDiscovery(
         }
     }
 
-    private fun take(name: String, resolved: NsdServiceInfo) {
+    private fun take(lan: Lan, name: String, resolved: NsdServiceInfo) {
         val txt = resolved.attributes.orEmpty().mapNotNull { (k, v) -> v?.let { k to it.decodeToString() } }.toMap()
         val hosts = if (Build.VERSION.SDK_INT >= 34) resolved.hostAddresses else {
             @Suppress("DEPRECATION")
             listOfNotNull(resolved.host)
         }
-        val advert = LanControl.parse(txt, hosts.filterIsInstance<Inet4Address>().mapNotNull { it.hostAddress }, resolved.port) ?: return
+        val advert = LanControl.parse(txt, listOf(lan.subnet), hosts.filterIsInstance<Inet4Address>().mapNotNull { it.hostAddress }, resolved.port) ?: return
         if (advert.key == PeerDirectory.keyOf(info().id)) return // ourselves
         val before = adverts.put(name, advert)
         if (before == null || before.addresses != advert.addresses || before.port != advert.port) {

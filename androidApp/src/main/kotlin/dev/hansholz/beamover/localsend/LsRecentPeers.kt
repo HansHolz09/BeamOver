@@ -12,11 +12,14 @@ internal class LsRecentPeers(context: Context) {
     }
 
     fun remember(peers: List<LocalSendPeer>) {
-        val fresh = peers.filter { it.fingerprint.isNotEmpty() }
+        val stored = read()
+        val (overHttps, overHttp) = peers.filter { it.fingerprint.isNotEmpty() }.partition { it.https }
+        // Without HTTPS nobody proves a fingerprint: such a peer neither takes the place of one that did, nor crowds it out.
+        val fresh = overHttps.filter { it.verified } + overHttp.filter { peer -> stored.none { it.https && it.fingerprint == peer.fingerprint } }
         if (fresh.isEmpty()) return
         val now = System.currentTimeMillis()
-        val keep = read().filter { known -> fresh.none { it.fingerprint == known.fingerprint } }
-        val list = fresh.map { Entry(it.fingerprint, it.address, it.port, it.https, now) } + keep
+        val keep = stored.filter { known -> fresh.none { it.fingerprint == known.fingerprint } }
+        val list = (fresh.map { Entry(it.fingerprint, it.address, it.port, it.https, now) } + keep).sortedByDescending { it.https }
         prefs.edit { putString(KEY, list.take(LIMIT).joinToString("\n") { "${it.fingerprint}\t${it.address}\t${it.port}\t${it.https}\t${it.seen}" }) }
     }
 

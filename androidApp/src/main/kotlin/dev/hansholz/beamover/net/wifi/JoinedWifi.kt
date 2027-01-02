@@ -16,6 +16,7 @@ import android.os.SystemClock
 import android.util.Log
 import dev.hansholz.beamover.R
 import dev.hansholz.beamover.Texts
+import dev.hansholz.beamover.core.Ipv4
 import dev.hansholz.beamover.core.TcpEndpoint
 import dev.hansholz.beamover.core.WifiCredentials
 import dev.hansholz.beamover.crypto.StreamKeys
@@ -27,6 +28,7 @@ import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.NetworkInterface
+import java.net.NoRouteToHostException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.time.Duration.Companion.milliseconds
@@ -38,8 +40,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 
 private const val TAG = "BeamOver"
-/** Android gives every group owner 192.168.49.1. */
-private const val GROUP_SUBNET = "192.168.49."
+/** Usually; newer Android versions may choose another one. */
+private const val GROUP_OWNER = "192.168.49.1"
 
 class JoinedWifi private constructor(
     private val network: Network?,
@@ -65,10 +67,14 @@ class JoinedWifi private constructor(
             val iface = groupInterface?.let { runCatching { NetworkInterface.getByName(it) }.getOrNull() }
             val local = credentials.linkLocal?.takeIf { iface != null }
             // The host's other addresses would lead over a LAN both are in: slower, and its firewall may stall us.
-            val group = endpoint.addresses.filter { it.startsWith(GROUP_SUBNET) }.ifEmpty { endpoint.addresses }
-            return Tcp.connect(listOfNotNull(local) + group, endpoint.port, keys, timeoutMs, addressFor = { address ->
-                // Only usable with the interface; it fails until that has a link-local address of its own.
-                if (address == local) Inet6Address.getByAddress(null, InetAddress.getByName(local).address, iface) else null
+            val candidates = (listOfNotNull(local, GROUP_OWNER) + endpoint.addresses).distinct()
+            return Tcp.connect(candidates, endpoint.port, keys, timeoutMs, addressFor = { address ->
+                when {
+                    // Only usable with the interface; it fails until that has a link-local address of its own.
+                    address == local -> Inet6Address.getByAddress(null, InetAddress.getByName(local).address, iface)
+                    address == GROUP_OWNER || Ipv4.isIn(address, groupIpv4()) -> null
+                    else -> throw NoRouteToHostException("$address is not in the group")
+                }
             })
         }
         val own = awaitIpv4()
@@ -76,6 +82,10 @@ class JoinedWifi private constructor(
         val candidates = (endpoint.addresses + gateways()).distinct()
         return Tcp.connect(candidates, endpoint.port, keys, timeoutMs) { network.socketFactory }
     }
+
+    private fun groupIpv4(): List<String> = groupInterface?.let(NetworkInterface::getByName)?.interfaceAddresses.orEmpty()
+        .filter { it.address is Inet4Address }
+        .map { "${it.address.hostAddress}/${it.networkPrefixLength}" }
 
     private fun ipv4(): List<String> = network?.let(cm::getLinkProperties)?.linkAddresses.orEmpty()
         .filter { it.address is Inet4Address && !it.address.isLinkLocalAddress }

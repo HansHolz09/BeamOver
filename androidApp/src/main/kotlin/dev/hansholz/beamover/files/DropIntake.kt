@@ -41,7 +41,7 @@ internal object DropIntake {
         return blockingWithin(ClipIntake.PATIENCE) {
             choose(items.map { item ->
                 val type = item.uri?.takeIf { it.scheme == "content" }?.let { uri -> runCatching { resolver.getType(uri) }.getOrNull() }
-                DropPart(if (type == DocumentsContract.Document.MIME_TYPE_DIR) ClipPart(uri = item.uri) else ClipIntake.part(resolver, item), type)
+                DropPart(if (type == DocumentsContract.Document.MIME_TYPE_DIR) ClipPart(uri = item.uri) else ClipIntake.part(context, item), type)
             })
         } ?: Dropped(items.mapNotNull { it.uri }.filter { it.scheme == "content" }) // FileSelection sorts out who doesn't answer
     }

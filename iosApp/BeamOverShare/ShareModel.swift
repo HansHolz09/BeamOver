@@ -91,12 +91,13 @@ final class ShareModel {
     }
 
     /// A LocalSend device that is also a listed BeamOver device is left out: BeamOver has the better
-    /// routes.
+    /// routes. Not while a send to it shows its state there.
     var targets: [ShareTarget] {
         let peers = sender.peers
-        let others = withoutBeamOverTwins(localSend.devices, besides: peers) {
+        let shown = Set(withoutBeamOverTwins(localSend.devices, besides: peers) {
             LocalSendCandidate(id: $0.id, name: $0.name, address: $0.address, beamOverId: $0.beamOverId)
-        }
+        }.map(\.id))
+        let others = localSend.devices.filter { shown.contains($0.id) || $0.id == localSend.target }
         var list = peers.map(ShareTarget.beamOver) + others.map(ShareTarget.localSend)
         if let preselection, !list.contains(where: { $0.id == preselection.device.key }) {
             list.insert(.suggested(preselection), at: 0)
@@ -248,7 +249,7 @@ final class ShareModel {
                     if wanted.missing {
                         preselection = nil
                     } else {
-                        shareLog.info("Found \(wanted.device.key, privacy: .public), sending")
+                        shareLog.info("Found \(wanted.device.key, privacy: .public)")
                         start()
                     }
                     return
@@ -271,14 +272,9 @@ final class ShareModel {
             return { self.send(to: peer) }
         case .localSend(let fingerprint):
             guard let device = localSend.devices.first(where: { $0.fingerprint == fingerprint && $0.confirmed }) else { return nil }
-            // Never by its name alone: two people's iPads are both called "iPad".
-            let key = PeerDirectory.shared.keyOf(id: device.beamOverId)
-            let same = peers.first { peer in
-                if let key { return peer.idKey == key }
-                return !device.address.isEmpty && peer.addresses.contains { Ipv4.shared.addressOf(network: $0) == device.address }
-            }
-            if let same { return { self.send(to: same) } }
-            return { self.send(to: device) }
+            // Without HTTPS anyone may claim to be it: then it is only listed. Nor does a BeamOver device take its place, which would rest
+            // on claims, too.
+            return { device.https ? self.send(to: device) : self.stopSearching() }
         }
     }
 

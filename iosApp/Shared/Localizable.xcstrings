@@ -26569,6 +26569,95 @@
         }
       }
     },
+    "This LocalSend device has the name of another device you know." : {
+      "comment" : "Shown on the question of a LocalSend device BeamOver doesn't know, but whose name belongs to one it knows",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses LocalSend-Gerät heißt wie ein anderes Gerät, das du kennst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo LocalSend se llama como otro que ya conoces."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet appareil LocalSend porte le nom d’un autre appareil que vous connaissez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo dispositivo LocalSend ha il nome di un altro dispositivo che conosci."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このLocalSendデバイスは、既知の別のデバイスと同じ名前です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 LocalSend 기기는 이미 아는 다른 기기와 이름이 같습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit LocalSend-apparaat heeft de naam van een ander apparaat dat je kent."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To urządzenie LocalSend nazywa się tak samo jak inne znane urządzenie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este dispositivo LocalSend tem o nome de outro que você conhece."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это устройство LocalSend носит имя другого знакомого вам устройства."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu LocalSend cihazı, bildiğiniz başka bir cihazın adını taşıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей пристрій LocalSend має назву іншого знайомого вам пристрою."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 LocalSend 设备与您认识的另一台设备同名。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 LocalSend 裝置與您認識的另一台裝置同名。"
+          }
+        }
+      }
+    },
     "This Mac isn't on a network. Files still go directly to nearby Apple devices; for larger files to Android devices, BeamOver needs Location access." : {
       "localizations" : {
         "de" : {

@@ -49,6 +49,17 @@ class KnownDevicesTest {
         assertFalse(known.isNamesake("b", "\u200B", contacts))
     }
 
+    @Test fun aLocalSendDeviceWithAKnownNameStandsOutUntilItIsTrusted() {
+        val key = KnownDevices.localSendKey("cd")
+        val known = KnownDevices().with("a", "Anna's Phone", DeviceRule.ACCEPT, 1).with(KnownDevices.localSendKey("ab"), "PC", DeviceRule.ACCEPT, 1)
+        assertTrue(known.isNamesake(key, "Anna's Phone", Contacts()))
+        assertTrue(known.isNamesake(key, "PC", Contacts()))
+        assertFalse(known.isNamesake(KnownDevices.localSendKey("ab"), "PC", Contacts()), "the device itself")
+        val asked = known.accepted(key, "PC", always = false, 2)
+        assertTrue(asked.isNamesake(key, "PC", Contacts()), "accepted once does not make it the other one")
+        assertFalse(asked.with(key, "PC", DeviceRule.ACCEPT, 3).isNamesake(key, "PC", Contacts()))
+    }
+
     @Test fun aKnownNameStandsOutHoweverItIsWritten() {
         val known = KnownDevices().with("a", "Ren\u00E9's  Phone", DeviceRule.ACCEPT, 1)
         val contacts = Contacts().with("c", "Re\u0301mi", 1)

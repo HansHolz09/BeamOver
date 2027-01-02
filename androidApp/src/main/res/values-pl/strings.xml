@@ -266,6 +266,7 @@
     <string name="error_bluetooth_disconnected">Utracono połączenie Bluetooth</string>
     <string name="error_bluetooth_off">Bluetooth jest wyłączony</string>
     <string name="error_send_failed">Wysyłanie nie powiodło się</string>
+    <string name="ls_namesake">To urządzenie LocalSend nazywa się tak samo jak inne znane urządzenie.</string>
     <string name="ls_receive_failed">Odbieranie nie powiodło się</string>
     <string name="ls_peer_busy">Urządzenie %1$s jest zajęte</string>
     <string name="ls_too_many_pins">Zbyt wiele błędnych PIN-ów</string>

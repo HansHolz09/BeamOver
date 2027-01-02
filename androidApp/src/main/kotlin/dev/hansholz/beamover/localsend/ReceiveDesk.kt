@@ -6,7 +6,7 @@ import java.io.OutputStream
 import java.net.Socket
 import java.util.UUID
 
-/** Exactly one of [commit] and [discard] is called. */
+/** Ends with [commit] or [discard]; what was committed can still be discarded. */
 internal interface LsFileTarget {
     val output: OutputStream
 

@@ -363,6 +363,7 @@
     <string name="error_bluetooth_disconnected">Bluetooth connection lost</string>
     <string name="error_bluetooth_off">Bluetooth is off</string>
     <string name="error_send_failed">Sending failed</string>
+    <string name="ls_namesake">This LocalSend device has the name of another device you know.</string>
     <string name="ls_receive_failed">Receiving failed</string>
     <!-- %1$s = device name -->
     <string name="ls_peer_busy">%1$s is busy</string>

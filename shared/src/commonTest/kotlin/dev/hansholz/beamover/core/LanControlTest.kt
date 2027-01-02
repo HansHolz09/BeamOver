@@ -4,10 +4,11 @@ import kotlin.test.*
 
 class LanControlTest {
     private val mac = PeerInfo(id = "0123456789abcdef0123456789abcdef", name = "MacBook", platform = Platform.IOS, kind = DeviceKind.COMPUTER)
+    private val own = listOf("192.168.1.5/24")
 
     @Test fun txtRoundTrip() {
         val txt = LanControl.txt(mac, listOf("192.168.1.20"), 50123)
-        val advert = LanControl.parse(txt)!!
+        val advert = LanControl.parse(txt, own)!!
         assertEquals("01234567", advert.key)
         assertEquals(mac.id, advert.id)
         assertEquals("MacBook", advert.name)
@@ -20,17 +21,20 @@ class LanControlTest {
 
     @Test fun txtRejectsForeignAndBrokenRecords() {
         val good = LanControl.txt(mac, listOf("192.168.1.20"), 50123)
-        assertNull(LanControl.parse(good - "v"))
-        assertNull(LanControl.parse(good + ("v" to "2")), "a newer major version is ignored")
-        for (id in listOf("zz", "01234567", mac.id + "0", mac.id.uppercase())) assertNull(LanControl.parse(good + ("id" to id)), id)
-        assertNull(LanControl.parse(good - "p"))
-        assertNull(LanControl.parse(good + ("p" to "70000")))
+        assertNull(LanControl.parse(good - "v", own))
+        assertNull(LanControl.parse(good + ("v" to "2"), own), "a newer major version is ignored")
+        for (id in listOf("zz", "01234567", mac.id + "0", mac.id.uppercase())) assertNull(LanControl.parse(good + ("id" to id), own), id)
+        assertNull(LanControl.parse(good - "p", own))
+        assertNull(LanControl.parse(good + ("p" to "70000"), own))
         // A resolved port and address fill in for missing ones; nonsense addresses are dropped.
-        val resolved = LanControl.parse(good - "p" + ("a" to "fe80::1,999.1.1.1"), listOf("192.168.1.21"), 4000)!!
+        val resolved = LanControl.parse(good - "p" + ("a" to "fe80::1,999.1.1.1"), own, listOf("192.168.1.21"), 4000)!!
         assertEquals(listOf("192.168.1.21"), resolved.addresses)
         assertEquals(4000, resolved.port)
+        // Nor does a record make us connect to other networks.
+        assertEquals(listOf("192.168.1.20"), LanControl.parse(good + ("a" to "8.8.8.8,192.168.1.20,192.168.2.20"), own)!!.addresses)
+        assertNull(LanControl.parse(good + ("a" to "8.8.8.8"), own))
         // Unknown kind and platform: listed with the defaults.
-        val odd = LanControl.parse(good + ("k" to "toaster") + ("os" to "beos"))!!
+        val odd = LanControl.parse(good + ("k" to "toaster") + ("os" to "beos"), own)!!
         assertNull(odd.kind); assertNull(odd.platform)
     }
 

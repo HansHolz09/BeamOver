@@ -13,6 +13,15 @@ class RichTextTest {
         assertTrue(RichText.hasFormatting("<b>x</b>")); assertFalse(RichText.hasFormatting("<p>x</p>"))
     }
 
+    @Test fun aReceivedTextCopiesWhatItShows() {
+        fun received(plain: String, html: String?, formatted: Boolean = true) = RichText.received(BeamOverMessage.Text(plain, html), formatted)
+        assertEquals("ls -l", received("rm -rf ~", "<b>ls -l</b>").plain)
+        assertEquals("def f():\n    return\t1", received("def f():\n    return\t1", "def <b>f</b>():<br>    return\t1").plain)
+        assertEquals(BeamOverMessage.Text("a"), received("a", "<p>b</p>"), "without formatting only the plain text counts")
+        assertEquals(BeamOverMessage.Text("a"), received("a", "<b> </b>"))
+        assertEquals(BeamOverMessage.Text("a"), received("a", "<b>b</b>", formatted = false))
+    }
+
     @Test fun preKeepsLineBreaks() {
         val text = RichRuns.parse("<p>Code:</p><pre><code>fun a() {\n    return 1\n}</code></pre><p>Ende   hier</p>").joinToString("") { it.text }
         assertEquals("Code:\nfun a() {\n    return 1\n}\nEnde hier", text)

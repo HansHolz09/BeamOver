@@ -41,7 +41,11 @@ class PeerRegistry(private val staleAfterMillis: Long) {
      * protocol: someone announcing a victim's fingerprint with "http" and their own address would
      * otherwise receive the next send to the victim in plain text. Such a sighting is ignored
      * altogether (it does not even keep the peer alive); a device that really moved is relocated
-     * by the next verified sighting, e.g. the TLS answer to its announcement.
+     * by the next verified sighting, e.g. the TLS answer to its announcement. Of a verified peer, an
+     * unproven sighting only says that it is still there.
+     *
+     * A full registry ([MAX_PEERS]) ignores new unproven peers; a verified one takes the place of the
+     * oldest unproven one.
      */
     fun record(sighting: LocalSendPeer): Boolean {
         if (isLocal(sighting)) return false
@@ -49,12 +53,15 @@ class PeerRegistry(private val staleAfterMillis: Long) {
         val known = peers[key]
         val sameEndpoint = known != null && known.address == sighting.address && known.port == sighting.port && known.https == sighting.https
         if (known != null && !sighting.verified && !sameEndpoint && (known.verified || known.https)) return false
+        if (known == null && peers.size >= MAX_PEERS && !(sighting.verified && dropUnproven())) return false
         sightings++
+        if (known != null && known.verified && !sighting.verified) {
+            peers[key] = known.copy(lastSeenMillis = sighting.lastSeenMillis)
+            return false
+        }
         val merged = if (known == null) sighting else sighting.copy(
             deviceModel = sighting.deviceModel ?: known.deviceModel,
-            beamOverId = sighting.beamOverId ?: known.beamOverId,
-            // A certificate proved the fingerprint at this endpoint; an unproven sighting there does not take that away.
-            verified = sighting.verified || (known.verified && sameEndpoint),
+            beamOverId = if (sighting.verified) sighting.beamOverId else sighting.beamOverId ?: known.beamOverId,
         )
         peers[key] = merged
         return known == null || known.copy(lastSeenMillis = merged.lastSeenMillis) != merged
@@ -78,6 +85,11 @@ class PeerRegistry(private val staleAfterMillis: Long) {
         peers.clear()
     }
 
+    private fun dropUnproven(): Boolean {
+        val spare = peers.entries.firstOrNull { !it.value.verified } ?: return false
+        return peers.remove(spare.key) != null
+    }
+
     private fun isLocal(peer: LocalSendPeer): Boolean =
         LocalSendCertificate.sameFingerprint(peer.fingerprint, localFingerprint) || peer.address in localAddresses
 
@@ -87,5 +99,8 @@ class PeerRegistry(private val staleAfterMillis: Long) {
     companion object {
         /** Three missed rounds if the app re-announces every 30 seconds while it is in the foreground. */
         const val DEFAULT_STALE_MILLIS = 90_000L
+
+        /** Fingerprints cost nothing: without a bound, somebody who invents them could fill the memory. */
+        const val MAX_PEERS = 128
     }
 }

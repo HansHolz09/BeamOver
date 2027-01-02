@@ -139,7 +139,11 @@ data class WifiCredentials(
      * joiner is in the group, IPv4 only once DHCP is through.
      */
     @SerialName("l6") val linkLocal: String? = null,
-) { @HiddenFromObjC companion object }
+) {
+    override fun toString(): String = "WifiCredentials(ssid=$ssid)"
+
+    @HiddenFromObjC companion object
+}
 
 /** Where the data channel can be reached. */
 @Serializable

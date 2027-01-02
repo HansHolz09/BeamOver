@@ -54,6 +54,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -67,6 +68,7 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
 private const val TAG = "BeamOver"
+private const val MAX_UNHANDLED = 64
 
 class BeamOverEngine(private val app: Context) {
     /** An unexpected exception ends its coroutine, not the whole app in the background. */
@@ -85,13 +87,13 @@ class BeamOverEngine(private val app: Context) {
     )
     val ble = BleHub(app, scope, channels, info = ::myInfo, identified = { identity.ready() })
 
-    /** Handled strictly one after another: an Offer before its Failure. */
-    private val inbox = Channel<Pair<InboundLink, BeamOverMessage>>(Channel.UNLIMITED)
+    /** Handled strictly one after another: an Offer before its Failure. Only a flood fills it. */
+    private val inbox = Channel<Pair<InboundLink, BeamOverMessage>>(MAX_UNHANDLED)
 
     val lan = LanHub(
         app, scope, channels, info = ::myInfo, identified = { identity.ready() },
         bluetoothSees = { key -> ble.peers.value.any { it.key == key } },
-        onMessage = { link, message -> inbox.trySend(link to message) },
+        onMessage = { link, message -> inbox.trySendBlocking(link to message) }, // the peer waits, too
     )
 
     val peers: StateFlow<List<NearbyPeer>> = combine(ble.peers, lan.peers, ::mergePeers)

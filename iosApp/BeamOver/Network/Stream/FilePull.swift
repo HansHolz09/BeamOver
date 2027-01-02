@@ -13,6 +13,7 @@ final class FilePull: @unchecked Sendable {
     private let progress: @Sendable (Int64, Int64) -> Void
     private let lock = NSLock()
     private var replied = false
+    private var completed = false
     private var farewell: Task<Void, Never>?
     private let readingEnded = Pending<Void>()
 
@@ -54,6 +55,9 @@ final class FilePull: @unchecked Sendable {
 
     /// The sender is gone, or tries another way.
     func hangUp() { legs.close() }
+
+    /// At least one file is complete, or about to be.
+    var hasFiles: Bool { lock.withLock { completed } }
 
     private var hasReplied: Bool { lock.withLock { replied } }
 
@@ -105,6 +109,7 @@ final class FilePull: @unchecked Sendable {
                     done += Int64(data.count)
                     if Date().timeIntervalSince(lastReport) > 0.08 { lastReport = Date(); progress(done, total) }
                 }
+                lock.withLock { completed = true }
                 try await writer.complete()
             }
             let saved = try await writer.finish()

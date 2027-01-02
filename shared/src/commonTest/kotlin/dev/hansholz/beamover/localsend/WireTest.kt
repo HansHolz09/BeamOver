@@ -3,6 +3,8 @@ package dev.hansholz.beamover.localsend
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.*
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.measureTimedValue
 
 class WireTest {
     private fun bytes(text: String) = text.encodeToByteArray()
@@ -86,6 +88,17 @@ class WireTest {
         assertNull(LocalSendWire.decodeDeviceInfo(bytes("{\"alias\":")))
         assertNull(LocalSendWire.decodeDeviceInfo(byteArrayOf(0xFF.toByte(), 0x00, 0x7B)))
         assertNull(LocalSendWire.decodePrepareUploadRequest(bytes("""{"info":{},"files":[]}""")))
+    }
+
+    @Test fun fileIdsWithOneHashCodeTakeNoTime() {
+        // "Aa" and "BB" have the same hash code, and so has everything made of them.
+        val ids = (0 until 50_000).map { n -> (0 until 16).joinToString("") { if (n shr it and 1 == 0) "Aa" else "BB" } }
+        val body = bytes("""{"info":{},"files":{${ids.joinToString(",") { "\"$it\":{}" }}}}""")
+        val (request, time) = measureTimedValue { LocalSendWire.decodePrepareUploadRequest(body)!! }
+        assertEquals(ids, request.files.values.map { it.id }, "in the order of the offer")
+        assertEquals(ids[777], request.files.getValue(ids[777]).id)
+        assertNull(request.files["Aa"])
+        assertTrue(time < 5.seconds, "$time")
     }
 
     @Test fun versionCheck() {
@@ -211,6 +224,7 @@ class WireTest {
         assertEquals("a/b", LocalSendFiles.safeRelativePath("a\\..\\b"))
         assertEquals("ab.txt", LocalSendFiles.safeRelativePath("a\u0000b.txt\n"))
         assertEquals("file", LocalSendFiles.safeRelativePath("../.."))
+        assertEquals("project/git/hooks", LocalSendFiles.safeRelativePath("project/. .git/.hooks"), "nothing hidden")
         assertEquals("file", LocalSendFiles.safeRelativePath(""))
     }
 

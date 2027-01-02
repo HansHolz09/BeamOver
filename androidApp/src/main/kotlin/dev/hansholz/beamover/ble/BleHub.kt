@@ -55,7 +55,7 @@ class BleHub internal constructor(
         onReady = { serverRetryDelay = SERVER_RETRY_MIN_MS; advertiser.start() },
         onRefused = ::dropServer, onEstablished = ::established, onMessage = { link, message -> onMessage?.invoke(link, message) }, wake = wake,
     )
-    private val advertiser = BleAdvertiser({ adapter }, lock, info, serviceReady = server::ready, wake = wake)
+    private val advertiser = BleAdvertiser({ adapter }, lock, info, serviceReady = { started && server.ready }, wake = wake)
     private val directory = BlePeers(context, { isSendingTo(it) }, server::isLinked)
     private val scanner = BleScanner({ adapter }, lock) { if (directory.sighted(it)) wake() }
 
@@ -184,7 +184,7 @@ class BleHub internal constructor(
 
     /** Whatever ends this calls [wake]. */
     private fun idle(): Boolean = synchronized(lock) {
-        server.ready && advertiser.advertising && !scanWanted && !scanner.scanning && directory.isEmpty && !server.hasLinks
+        server.ready && (advertiser.advertising || !started) && !scanWanted && !scanner.scanning && directory.isEmpty && !server.hasLinks
     }
 
     private fun retryServerLater() {
@@ -231,7 +231,14 @@ class BleHub internal constructor(
         _running.value = false
     }
 
+    /** Others don't find this device any more until the next start; open links go on. */
+    fun hide(): Unit = synchronized(lock) {
+        started = false
+        advertiser.stop()
+    }
+
     fun refreshAdvertisement(): Unit = synchronized(lock) {
+        if (!started) return
         advertiser.stop()
         advertiser.start()
     }

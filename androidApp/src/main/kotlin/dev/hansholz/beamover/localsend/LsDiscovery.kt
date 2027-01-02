@@ -3,6 +3,7 @@ package dev.hansholz.beamover.localsend
 import android.content.Context
 import android.net.wifi.WifiManager
 import android.util.Log
+import dev.hansholz.beamover.net.blocking
 import dev.hansholz.beamover.net.lan.Lan
 import dev.hansholz.beamover.net.monotonicMillis
 import java.io.IOException
@@ -22,7 +23,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
@@ -138,19 +138,18 @@ internal class LsDiscovery(
                 multicastHeard = true
                 Log.d(LS_TAG, "multicast heard after ${monotonicMillis() - started} ms")
             }
-            val action = LocalSendDiscovery.onDatagram(local(), buffer, packet.length, source, serverRunning = true, nowMillis = monotonicMillis())
+            val action = LocalSendDiscovery.onDatagram(local(), buffer, packet.length, source, listOf(lan.subnet), serverRunning = true, nowMillis = monotonicMillis())
             action.peer?.let(record)
-            action.answer?.let { call ->
-                scope.launch {
-                    answers.withPermit {
-                        // More than LocalSend's 500 ms: a slow answer still lists the peer here.
-                        val peer = runCatching { register(call, ANSWER_TIMEOUT_MS) }
-                            .onFailure { Log.d(LS_TAG, "register at ${call.address}:${call.port} failed: ${it.message}") }
-                        if (peer.isSuccess) peer.getOrNull()?.let(record)
-                        else call.udpFallback?.let(::send)
-                    }
-                }
-            }
+            val call = action.answer ?: continue
+            // Whoever is turned away announces itself again.
+            if (!answers.tryAcquire()) continue
+            scope.launch {
+                // More than LocalSend's 500 ms: a slow answer still lists the peer here.
+                val peer = runCatching { register(call, ANSWER_TIMEOUT_MS) }
+                    .onFailure { Log.d(LS_TAG, "register at ${call.address}:${call.port} failed: ${it.message}") }
+                if (peer.isSuccess) peer.getOrNull()?.let(record)
+                else call.udpFallback?.let(::send)
+            }.invokeOnCompletion { answers.release() }
         }
     }
 
@@ -220,10 +219,12 @@ internal class LsDiscovery(
     }
 
     private suspend fun register(call: RegisterCall, timeoutMillis: Int): LocalSendPeer? {
-        val connection = runInterruptible(probing) {
-            tls.connect(call.address, call.port, call.https, call.expectedFingerprint, timeoutMillis, lan.socketFactory, lan.address)
+        val socket = lan.socket()
+        // The socket's own timeout is for every single read: somebody who answers byte by byte could go on for hours.
+        val result = blocking(socket, EXCHANGE_TIMEOUTS * timeoutMillis, probing) {
+            tls.connect(call.address, call.port, call.https, call.expectedFingerprint, timeoutMillis, socket, lan.address)
+                .use { it.exchange(call.request) }
         }
-        val result = closingOnCancel(connection, probing) { connection.exchange(call.request) }
         return LocalSendDiscovery.onRegisterResponse(local(), call, result.status, result.body, result.peerFingerprint, monotonicMillis())
     }
 
@@ -243,6 +244,8 @@ internal class LsDiscovery(
         const val RECEIVE_PAUSE_MS = 100L
         const val REBIND_MS = 5_000L
         const val ANSWER_TIMEOUT_MS = 2_000
+        /** Connect, handshake and answer. */
+        const val EXCHANGE_TIMEOUTS = 3L
         /** Most addresses are empty and fail at the connect; a phone needs some room for the TLS handshake. */
         const val PROBE_TIMEOUT_MS = 1_000
         /** LocalSend devices send no beacons; this is well inside the registry's 90 s expiry. */
