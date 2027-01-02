@@ -1,6 +1,5 @@
 import AppKit
 import SwiftUI
-import UniformTypeIdentifiers
 
 struct MenuBarContent: View {
     static let width: CGFloat = 340
@@ -26,15 +25,10 @@ struct MenuBarContent: View {
         .scrollIndicators(scrolls ? .automatic : .never)
         .scrollBounceBehavior(.basedOnSize)
         // No background of its own: the window is Liquid Glass (`MenuBarPanel`).
-        .onDrop(of: DropContent.types, isTargeted: $dropTargeted) { providers in
-            // The last received text, dragged and let go again right here.
-            guard !providers.contains(where: { $0.hasItemConformingToTypeIdentifier(UTType.fromHistory.identifier) }) else { return false }
-            Task {
-                let drop = await DropContent.load(providers)
-                draft.take(drop)
-                show(problem: drop.folderNotice)
-            }
-            return true
+        // Not the last received text, dragged and let go again right here.
+        .takesDrops(isTargeted: $dropTargeted, fromHistory: false) { drop in
+            draft.take(drop)
+            show(problem: drop.folderNotice)
         }
         .localSendPinPrompt(engine.localSend.pinQuestion)
     }
@@ -133,7 +127,7 @@ struct MenuBarContent: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(10)
-            .background(Color.fieldBackground, in: .rect(cornerRadius: 12))
+            .background(Color.fieldBackground, in: .rect(cornerRadius: Corner.menuBarCard))
             .transition(.unfolding())
         }
     }
@@ -195,10 +189,10 @@ struct MenuBarContent: View {
             }
         }
         .padding(10)
-        .background(dropTargeted ? Color.accentColor.opacity(0.12) : Color.fieldBackground, in: .rect(cornerRadius: 12))
+        .background(dropTargeted ? Color.accentColor.opacity(0.12) : Color.fieldBackground, in: .rect(cornerRadius: Corner.menuBarCard))
         .overlay {
             if dropTargeted {
-                RoundedRectangle(cornerRadius: 12).strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                RoundedRectangle(cornerRadius: Corner.menuBarCard).strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
             }
         }
     }
@@ -258,7 +252,7 @@ struct MenuBarContent: View {
                 .font(.subheadline)
             }
             .padding(10)
-            .background(Color.fieldBackground, in: .rect(cornerRadius: 12))
+            .background(Color.fieldBackground, in: .rect(cornerRadius: Corner.menuBarCard))
             .transition(.unfolding())
         }
     }

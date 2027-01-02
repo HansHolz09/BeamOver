@@ -209,7 +209,12 @@ final class QuickTextView: NSTextView {
         super.draw(dirtyRect)
         guard string.isEmpty else { return }
         placeholder.draw(at: NSPoint(x: textContainer?.lineFragmentPadding ?? 0, y: 0),
-                         withAttributes: [.font: font as Any, .foregroundColor: NSColor.placeholderTextColor])
+                         withAttributes: [.font: font as Any, .foregroundColor: Self.placeholderColor])
+    }
+
+    /// The system's own is black on the dark material the window has before macOS 26.
+    private static var placeholderColor: NSColor {
+        if #available(macOS 26.0, *) { .placeholderTextColor } else { .labelColor.withAlphaComponent(0.35) }
     }
 
     override func didChangeText() {

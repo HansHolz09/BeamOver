@@ -15,7 +15,7 @@ final class MenuBarSizing {
 /// Hangs from its top edge below the icon, so it grows downwards with its content.
 final class MenuBarPanel: NSPanel {
     /// As the system's menu bar windows have.
-    static let cornerRadius: CGFloat = 16
+    static let cornerRadius = Corner.menuBarWindow
     let sizing = MenuBarSizing()
     var host: NSView?
     /// Top left corner, below the icon.

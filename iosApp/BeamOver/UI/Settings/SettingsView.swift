@@ -29,20 +29,22 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(role: .confirm) { dismiss() }
+                    DoneButton { dismiss() }
                 }
             }
         }
         .presentationDetents([.medium, .large])
-        .presentationSizing(.form)
+        .formSized()
     }
 
     // MARK: Sections
 
     private var quickAccessSection: some View {
         Section {
-            QuickAccessRow(symbol: "switch.2", title: "Control Center",
-                           text: "Open Control Center, tap + at the top left, then “Add a Control”, and choose “BeamOver”. Tapping it opens BeamOver, ready to receive.")
+            if #available(iOS 18.0, *) {
+                QuickAccessRow(symbol: "switch.2", title: "Control Center",
+                               text: "Open Control Center, tap + at the top left, then “Add a Control”, and choose “BeamOver”. Tapping it opens BeamOver, ready to receive.")
+            }
             QuickAccessRow(symbol: "square.and.arrow.up", title: "Share Menu",
                            text: "In any app, tap “Share” and choose “BeamOver”. If BeamOver isn’t in the row, you’ll find it at the far right under “More”.")
         } header: {
@@ -50,6 +52,13 @@ struct SettingsView: View {
         }
     }
 
+}
+
+private extension View {
+    @ViewBuilder
+    func formSized() -> some View {
+        if #available(iOS 18.0, *) { presentationSizing(.form) } else { self }
+    }
 }
 
 /// One way to open BeamOver quickly: symbol, name and how to set it up.

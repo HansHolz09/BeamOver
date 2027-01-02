@@ -49,11 +49,11 @@ As of December 2026. If all your devices share a network anyway, [LocalSend](htt
 
 ## Platforms and requirements
 
-| Platform        | Minimum version                                               |
-|-----------------|---------------------------------------------------------------|
-| Android         | Android 10 (API 29)                                           |
-| iPhone and iPad | iOS/iPadOS 26 (the rich-text editor and Liquid Glass need 26) |
-| Mac             | macOS 26 (a separate, native app)                             |
+| Platform        | Minimum version                                |
+|-----------------|------------------------------------------------|
+| Android         | Android 10 (API 29)                            |
+| iPhone and iPad | iOS/iPadOS 17 (Liquid Glass from 26 on)        |
+| Mac             | macOS 14 (a separate, native app)              |
 
 Both devices need Bluetooth LE; on the same network, they also find each other without it. For files over Wi‑Fi, BeamOver needs the usual permissions (Android: *Nearby devices*, or location up to Android 12; iOS: *Local Network*) and asks for them at launch. On Android 13 and later it also asks once whether it may show notifications: they tell you about offers and texts that arrive while BeamOver is closed, and BeamOver works without them.
 

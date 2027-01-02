@@ -26,7 +26,7 @@ final class DustStage {
     static let closeAt = 0.68
     static let closing = Animation.smooth(duration: 0.5)
     static let maxBatch = 6
-    nonisolated static let cornerRadius: CGFloat = 22
+    nonisolated static let cornerRadius = Corner.card
 
     private static let live = NSHashTable<DustStage>.weakObjects()
 

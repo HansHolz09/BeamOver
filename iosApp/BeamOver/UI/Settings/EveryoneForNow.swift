@@ -40,18 +40,22 @@ struct EveryoneForNowChip: View {
 extension View {
     /// iOS has the glass button style for this; a Mac draws menus with its own bezel, so there the label
     /// gets the glass itself.
-    func glassMenu(in shape: some Shape) -> some View {
+    @ViewBuilder
+    func glassMenu(in shape: some InsettableShape) -> some View {
         #if os(iOS)
         menuStyle(.button)
             .menuIndicator(.hidden)
-            .buttonStyle(.glass)
+            .glassButton()
             .buttonBorderShape(shape is Circle ? .circle : .capsule)
         #else
-        menuStyle(.button)
-            .menuIndicator(.hidden)
-            .buttonStyle(.plain)
-            .contentShape(shape)
-            .glassEffect(.regular.interactive(), in: shape)
+        let menu = menuStyle(.button).menuIndicator(.hidden).buttonStyle(.plain)
+        if #available(macOS 26.0, *) {
+            menu.contentShape(shape).glassBackground(in: shape, interactive: true)
+        } else {
+            // Flat and with the corners of the buttons beside it.
+            let button = RoundedRectangle(cornerRadius: Corner.field)
+            menu.contentShape(button).background(.primary.opacity(0.08), in: button)
+        }
         #endif
     }
 }

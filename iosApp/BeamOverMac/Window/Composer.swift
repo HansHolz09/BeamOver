@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 final class Composer {
     var mode = ComposeMode.first
     var text = AttributedString()
-    var selection = AttributedTextSelection()
+    var selection = TextCursor()
     var files: [OutgoingFile] = []
 
     func content(in context: Font.Context) -> OutgoingContent {
@@ -17,9 +17,9 @@ final class Composer {
 
     func setText(_ value: AttributedString) {
         var value = value
-        BeamOverTextFormatting().constrain(&value)
+        BeamOverTextFormatting.constrain(&value)
         text = value
-        selection = AttributedTextSelection()
+        selection = TextCursor()
         withMotion(.smooth) { mode = .text }
     }
 

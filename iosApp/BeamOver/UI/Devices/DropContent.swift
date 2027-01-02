@@ -16,6 +16,13 @@ struct DropContent {
     #if os(macOS)
     static let types: [UTType] = [.fileURL, .html, .rtf, .flatRTFD, .plainText, .url]
 
+    /// Files asked for first: a text file comes as its text when text is asked for too.
+    static func providers(in info: DropInfo) -> [NSItemProvider] {
+        // macOS 14 also returns an empty provider for what has no file.
+        let files = info.itemProviders(for: [.fileURL]).filter { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }
+        return files.isEmpty ? info.itemProviders(for: types) : files
+    }
+
     /// Files win: a drag from the Finder also carries the names as text.
     static func load(_ providers: [NSItemProvider]) async -> DropContent {
         var urls: [URL] = []
@@ -47,6 +54,8 @@ struct DropContent {
     /// Everything: iOS apps offer a photo or a document as its contents, under its own type.
     static let types: [UTType] = [.item]
 
+    static func providers(in info: DropInfo) -> [NSItemProvider] { info.itemProviders(for: types) }
+
     var isEmpty: Bool { files.isEmpty && text == nil }
 
     var notice: String? { folderNotice ?? (isEmpty ? String(localized: "BeamOver can only send files and text.") : nil) }
@@ -56,7 +65,14 @@ struct DropContent {
     @MainActor
     static func load(_ providers: [NSItemProvider], then take: @escaping @MainActor (DropContent) -> Void) {
         guard let (lease, folder) = try? FileLease.temporaryFolder() else { return take(DropContent()) }
-        let loads = providers.map { provider in Task.immediate { await item(provider, folder: folder, lease: lease) } }
+        let loads = providers.map { provider in
+            let file = ProviderFiles.isFile(provider) ? ProviderFiles.begin(provider, into: folder) : nil
+            if #available(iOS 26.0, *) {
+                return Task.immediate { await item(provider, file: file, folder: folder, lease: lease) }
+            }
+            let text = file == nil ? RichTextBridge.begin(provider) : provider
+            return Task { await item(provider, text: text, file: file, folder: folder, lease: lease) }
+        }
         Task {
             var drop = DropContent()
             for load in loads {
@@ -77,12 +93,12 @@ struct DropContent {
     }
 
     @MainActor
-    private static func item(_ provider: NSItemProvider, folder: URL, lease: FileLease) async -> Item {
+    private static func item(_ provider: NSItemProvider, text: NSItemProvider? = nil, file begun: ProviderFiles.Begun?, folder: URL, lease: FileLease) async -> Item {
         if provider.registeredContentTypes.contains(where: { $0.conforms(to: .folder) }) { return .folder }
         var failed: Item = .nothing
-        if ProviderFiles.isFile(provider) {
+        if let begun {
             do {
-                let file = try await ProviderFiles.file(from: provider, into: folder)
+                let file = try await ProviderFiles.file(from: provider, begun: begun, into: folder)
                 // A copy lives as long as somebody wants it; a file read in place brought its
                 // own lease.
                 return .file(file.lease == nil ? OutgoingFile(url: file.url, lease: lease) ?? file : file)
@@ -92,7 +108,7 @@ struct DropContent {
                 failed = known?.isFolder == true ? .folder : .file(.failed(known?.name ?? provider.suggestedName ?? L10n.fileFallbackName))
             }
         }
-        return await RichTextBridge.text(from: provider).map(Item.text) ?? failed
+        return await RichTextBridge.text(from: text ?? provider).map(Item.text) ?? failed
     }
     #endif
 }

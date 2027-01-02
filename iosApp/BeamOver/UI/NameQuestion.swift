@@ -17,6 +17,8 @@ struct NameQuestion: View {
     /// Lying down, the keyboard leaves an iPhone room for little more than the field.
     private var low: Bool { verticalSizeClass == .compact }
 
+    @State private var height: CGFloat = 0
+
     var body: some View {
         ScrollView {
             let layout = low ? AnyLayout(HStackLayout(alignment: .top, spacing: 24)) : AnyLayout(VStackLayout(spacing: 14))
@@ -37,13 +39,19 @@ struct NameQuestion: View {
             .padding(.horizontal, 24)
             .padding(.top, low ? 8 : 12)
             .padding(.bottom, 8)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, minHeight: centeringHeight)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         .scrollBounceBehavior(.basedOnSize)
-        .defaultScrollAnchor(.center, for: .alignment)
+        .centeredWhileItFits()
         .safeAreaInset(edge: .bottom) { buttons }
         .background(Color.screenBackground.ignoresSafeArea())
         .onAppear { focused = true }
+    }
+
+    /// Before iOS 18, whose scroll views center by themselves (`centeredWhileItFits`).
+    private var centeringHeight: CGFloat? {
+        if #available(iOS 18.0, *) { nil } else { height }
     }
 
     /// As others see it, with the colours and initials of the name.
@@ -74,7 +82,7 @@ struct NameQuestion: View {
             .font(.title3)
             .padding(.horizontal, 16)
             .frame(minHeight: 52)
-            .background(Color.cardBackground, in: .rect(cornerRadius: 18))
+            .background(Color.cardBackground, in: .rect(cornerRadius: Corner.field))
             .contentShape(.rect)
             .onTapGesture { focused = true }
     }
@@ -91,7 +99,7 @@ struct NameQuestion: View {
             Button { skip() } label: {
                 Text("Later", comment: "Button: goes on without a name for this device").frame(maxWidth: .infinity).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .buttonStyle(.glass)
+            .glassButton()
             Button { answer() } label: {
                 Text("Continue", comment: "Button: takes the name for this device").frame(maxWidth: .infinity).lineLimit(1).minimumScaleFactor(0.7)
             }
@@ -112,5 +120,12 @@ struct NameQuestion: View {
     private func skip() {
         focused = false
         withAnimation(.smooth) { engine.identity.nameAsked() }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func centeredWhileItFits() -> some View {
+        if #available(iOS 18.0, *) { defaultScrollAnchor(.center, for: .alignment) } else { self }
     }
 }

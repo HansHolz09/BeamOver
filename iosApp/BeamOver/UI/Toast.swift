@@ -8,6 +8,6 @@ struct Toast: View {
             .font(.subheadline.weight(.medium))
             .accessibilityAddTraits(.isStaticText)
             .padding(.horizontal, 18).padding(.vertical, 12)
-            .glassEffect()
+            .glassBackground(in: .capsule)
     }
 }

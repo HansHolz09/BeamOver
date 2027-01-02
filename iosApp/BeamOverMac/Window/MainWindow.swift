@@ -48,14 +48,18 @@ struct MainWindow: View {
             // about 160 points free, which at the narrowest window pushed the chip into the
             // overflow menu.
             .navigationTitle(Text(verbatim: "BeamOver"))
-            .toolbar(removing: .title)
-            .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
+            .hidesToolbarTitle()
+            .toolbarBackground(.visible, for: .windowToolbar)
             .toolbar {
-                titleItem
+                if #available(macOS 26.0, *) {
+                    titleItem.sharedBackgroundVisibility(.hidden)
+                } else {
+                    titleItem
+                }
                 if !wide { toolbar }
             }
             .takesDrops($drop, place: dropPlace, take: take)
-            .overlay { if drop.isTargeted { DropHighlight(cornerRadius: 18).padding(8) } }
+            .overlay { if drop.isTargeted { DropHighlight(cornerRadius: Corner.field).padding(8) } }
             .animation(.smooth(duration: 0.2), value: drop)
             .sheet(item: $engine.arrivedText) { item in
                 TextDetailSheet(item: item) { edit(item) }
@@ -143,12 +147,11 @@ struct MainWindow: View {
                 .padding(.leading, 4)
                 .accessibilityAddTraits(.isHeader)
         }
-        .sharedBackgroundVisibility(.hidden)
     }
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarSpacer(.flexible)
+        if #available(macOS 26.0, *) { ToolbarSpacer(.flexible) }
         ToolbarItem(placement: .primaryAction) {
             Button {
                 Task { await engine.refreshDevices() }
@@ -158,7 +161,7 @@ struct MainWindow: View {
             .help(Text("Search for Devices"))
         }
         // Its own glass, not one group with the chip.
-        ToolbarSpacer(.fixed, placement: .primaryAction)
+        if #available(macOS 26.0, *) { ToolbarSpacer(.fixed, placement: .primaryAction) }
         ToolbarItem(placement: .primaryAction) {
             Button { openSettings() } label: {
                 Label {
@@ -359,6 +362,31 @@ struct MainWindow: View {
         Task {
             try? await Task.sleep(for: .seconds(2.2))
             withAnimation { if toast == message { toast = nil } }
+        }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func hidesToolbarTitle() -> some View {
+        if #available(macOS 15.0, *) { toolbar(removing: .title) } else { background(TitleHider()) }
+    }
+}
+
+/// Before macOS 15 only AppKit can hide a window's title and keep it in the Window menu.
+private struct TitleHider: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { HiderView() }
+    func updateNSView(_ view: NSView, context: Context) {}
+
+    private final class HiderView: NSView {
+        private var observer: NSKeyValueObservation?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            // SwiftUI sets it again with its toolbar.
+            observer = window?.observe(\.titleVisibility, options: .initial) { window, _ in
+                MainActor.assumeIsolated { if window.titleVisibility != .hidden { window.titleVisibility = .hidden } }
+            }
         }
     }
 }

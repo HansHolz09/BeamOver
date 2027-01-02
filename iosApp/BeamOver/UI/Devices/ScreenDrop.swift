@@ -49,13 +49,35 @@ struct ScreenDrop: DropDelegate {
         let accepted = accepts(info)
         state = State()
         guard accepted else { return false }
-        DropContent.load(info.itemProviders(for: DropContent.types), then: take)
+        DropContent.load(DropContent.providers(in: info), then: take)
         return true
     }
 }
 
+#if os(macOS)
+/// A drop onto a part of the screen.
+private struct AreaDrop: DropDelegate {
+    @Binding var isTargeted: Bool
+    let fromHistory: Bool
+    let take: @MainActor (DropContent) -> Void
+
+    func dropEntered(info: DropInfo) { isTargeted = true }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .copy) }
+
+    func dropExited(info: DropInfo) { isTargeted = false }
+
+    func performDrop(info: DropInfo) -> Bool {
+        isTargeted = false
+        guard fromHistory || !info.hasItemsConforming(to: [.fromHistory]) else { return false }
+        DropContent.load(DropContent.providers(in: info), then: take)
+        return true
+    }
+}
+#endif
+
 struct DropHighlight: View {
-    var cornerRadius: CGFloat = 28
+    var cornerRadius = Corner.composer
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius)
@@ -70,6 +92,18 @@ extension View {
     func takesDrops(_ state: Binding<ScreenDrop.State>, place: ScreenDrop.Place, take: @escaping @MainActor (DropContent) -> Void) -> some View {
         onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { place.screen = $0 }
             .onDrop(of: DropContent.types + [.fromHistory], delegate: ScreenDrop(state: state, place: place, take: take))
+    }
+
+    /// - Parameter fromHistory: whether it also takes what was dragged out of the history.
+    func takesDrops(isTargeted: Binding<Bool>, fromHistory: Bool = true, take: @escaping @MainActor (DropContent) -> Void) -> some View {
+        #if os(macOS)
+        onDrop(of: DropContent.types + [.fromHistory], delegate: AreaDrop(isTargeted: isTargeted, fromHistory: fromHistory, take: take))
+        #else
+        onDrop(of: DropContent.types, isTargeted: isTargeted) { providers in
+            DropContent.load(providers, then: take)
+            return true
+        }
+        #endif
     }
 
     /// The composer inside `takesDrops`.

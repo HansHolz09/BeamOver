@@ -83,7 +83,7 @@ struct ShareView: View {
 
     private var openInBeamOver: some View {
         Button("Open in BeamOver", systemImage: "arrow.up.forward.app") { model.openApp() }
-            .buttonStyle(.glass)
+            .glassButton()
             .disabled(model.isHandingOver)
     }
 
@@ -105,7 +105,7 @@ struct ShareView: View {
                     }
                 }
                 .safeAreaInset(edge: .bottom) {
-                    if offersApp && verticalSizeClass != .compact { openInBeamOver.padding(.bottom, 8) }
+                    if offersApp && verticalSizeClass != .compact { openInBeamOver.padding(.bottom, 8).bottomBar() }
                 }
                 .underSideBar(sideBarEdge)
                 .onGeometryChange(for: CGSize.self) { proxy in

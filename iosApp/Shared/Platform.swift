@@ -10,9 +10,11 @@ import SystemConfiguration
 #if os(iOS)
 typealias PlatformFont = UIFont
 typealias PlatformColor = UIColor
+typealias PlatformView = UIView
 #else
 typealias PlatformFont = NSFont
 typealias PlatformColor = NSColor
+typealias PlatformView = NSView
 #endif
 
 enum DeviceName {

@@ -42,7 +42,7 @@ struct LicensesSheet: View {
             Divider()
             HStack {
                 Spacer()
-                Button(role: .confirm) { dismiss() }
+                DoneButton { dismiss() }
                     .keyboardShortcut(.defaultAction)
             }
             .padding(12)

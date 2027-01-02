@@ -10,7 +10,7 @@ struct ContentView: View {
 
     @State private var mode = ComposeMode.first
     @State private var text = AttributedString()
-    @State private var selection = AttributedTextSelection()
+    @State private var selection = TextCursor()
     @State private var files: [OutgoingFile] = []
     @State private var showsSettings = false
     @State private var toast: String?
@@ -75,15 +75,11 @@ struct ContentView: View {
                         Button("Settings", systemImage: "gearshape") { showsSettings = true }
                     }
                 } else if wide {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Text(verbatim: "BeamOver")
-                            .font(.title3.weight(.semibold))
-                            // The bar would otherwise shorten it to "H…".
-                            .fixedSize()
-                            .padding(.leading, 12)
-                            .accessibilityAddTraits(.isHeader)
+                    if #available(iOS 26.0, *) {
+                        titleItem.sharedBackgroundVisibility(.hidden)
+                    } else {
+                        titleItem
                     }
-                    .sharedBackgroundVisibility(.hidden)
                 }
             }
         }
@@ -122,6 +118,17 @@ struct ContentView: View {
             if phase == .active { readiness.refresh() }
         }
         .onChange(of: engine.isTransferring, initial: true) { _, active in readiness.transferring(active) }
+    }
+
+    private var titleItem: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Text(verbatim: "BeamOver")
+                .font(.title3.weight(.semibold))
+                // The bar would otherwise shorten it to "H…".
+                .fixedSize()
+                .padding(.leading, 12)
+                .accessibilityAddTraits(.isHeader)
+        }
     }
 
     private var columns: some View {
@@ -212,6 +219,7 @@ struct ContentView: View {
         }
         .keepsHistoryPlace(pastTop: wide && pastHistoryTop, removing: removingHistory)
         .takesDrops($drop, place: ScreenDrop.Place(), take: take)
+        .cardsStandOut()
         // Bent, the system puts the column at the fold anyway, so folding it like a book moves nothing.
         .inspectorColumnWidth(min: 320, ideal: room.besideFold ?? 380, max: max(460, room.besideFold ?? 0))
         .toolbar {
@@ -254,7 +262,7 @@ struct ContentView: View {
         .accessibilityLabel(Text("Visible as \(engine.identity.name)", comment: "Chip on the main screen; %@ is this device's name as others see it"))
         .accessibilityHint(Text("Opens the settings."))
         // A bar draws the glass itself, and its own style would show only the icon.
-        if inBar { chip.buttonStyle(.plain).padding(.horizontal, 10) } else { chip.buttonStyle(.glass) }
+        if inBar { chip.buttonStyle(.plain).padding(.horizontal, 10) } else { chip.glassCapsuleButton() }
     }
 
     /// Measured, not a ViewThatFits: one more thing that keeps an `.inspector` from working with the
@@ -436,9 +444,9 @@ struct ContentView: View {
                 mode = .files
             }
         } else if var dropped = drop.text {
-            BeamOverTextFormatting().constrain(&dropped)
+            BeamOverTextFormatting.constrain(&dropped)
             text = text.characters.isEmpty ? dropped : text + AttributedString("\n") + dropped
-            selection = AttributedTextSelection()
+            selection = TextCursor()
             withMotion(.smooth) { mode = .text }
         }
         if let message = drop.notice { show(message) }
@@ -446,7 +454,7 @@ struct ContentView: View {
 
     private func edit(_ item: ReceivedItem) {
         text = item.html.map(RichTextBridge.attributed(html:)) ?? AttributedString(item.plain ?? "")
-        selection = AttributedTextSelection()
+        selection = TextCursor()
         withMotion(.smooth) { mode = .text }
         engine.arrivedText = nil
     }
@@ -470,7 +478,7 @@ struct ContentView: View {
         engine.shared = nil
         switch shared {
         case .text(let value):
-            text = value; selection = AttributedTextSelection(); mode = .text
+            text = value; selection = TextCursor(); mode = .text
         case .files(let value):
             files = value; mode = .files
         }
@@ -497,5 +505,13 @@ private extension View {
             .animation(unanimatedHistory ? nil : .smooth, value: history)
             .animation(.smooth, value: issues)
             .animation(.smooth, value: lacksWifi)
+    }
+}
+
+private extension View {
+    /// Before iOS 26 an inspector is as white as the cards in it.
+    @ViewBuilder
+    func cardsStandOut() -> some View {
+        if #available(iOS 26.0, *) { self } else { background(Color.screenBackground.ignoresSafeArea()) }
     }
 }

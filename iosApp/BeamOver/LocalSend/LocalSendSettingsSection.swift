@@ -43,6 +43,7 @@ struct LocalSendSettingsSection: View {
                     Text("Devices are found by scanning the network.")
                 }
             }
+            .sectionFooter()
         }
     }
 }

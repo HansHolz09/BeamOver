@@ -74,12 +74,13 @@ struct TextDetailSheet: View {
                         Button { copy(formatted: false) } label: {
                             Text("Without Formatting").frame(maxWidth: .infinity).lineLimit(1).minimumScaleFactor(0.8)
                         }
-                        .buttonStyle(.glass)
+                        .glassButton()
                     }
                 }
                 .controlSize(.large)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 8)
+                .bottomBar()
             }
         }
         .presentationDetents([.medium, .large])

@@ -40,6 +40,7 @@ struct KnownDevicesView: View {
                             Text(ReceiveSummary.localSendIsAsked)
                         }
                     }
+                    .sectionFooter()
                 }
             }
             Section {
@@ -124,7 +125,7 @@ struct KnownDevicesSheet: View {
             Divider()
             HStack {
                 Spacer()
-                Button(role: .confirm) { dismiss() }
+                DoneButton { dismiss() }
                     .keyboardShortcut(.defaultAction)
             }
             .padding(12)

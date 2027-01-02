@@ -1,6 +1,6 @@
 import CoreLocation
 import Observation
-import Synchronization
+import os
 
 /// CoreWLAN names networks only for apps with Location access.
 @MainActor
@@ -18,7 +18,7 @@ final class WiFiLocation: NSObject, CLLocationManagerDelegate {
     }
 
     /// Readable from any thread (`HotspotJoiner.canJoin`).
-    nonisolated private static let allowedState = Mutex(false)
+    nonisolated private static let allowedState = OSAllocatedUnfairLock(initialState: false)
     nonisolated static var allowed: Bool { allowedState.withLock { $0 } }
 
     private(set) var status: CLAuthorizationStatus

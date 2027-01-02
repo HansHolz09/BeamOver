@@ -29,8 +29,8 @@ enum TextLists {
         var insert: String
     }
 
-    static func kind(in text: AttributedString, selection: AttributedTextSelection) -> ListKind? {
-        guard let cursor = start(of: selection, in: text) else { return nil }
+    static func kind(in text: AttributedString, selection: TextCursor) -> ListKind? {
+        let cursor = selection.start(in: text)
         // Asked for on every keystroke: only the cursor's paragraph, and of that only its beginning.
         let before = text.characters[..<cursor]
         let start = before.lastIndex(where: \.isNewline).map { before.index(after: $0) } ?? before.startIndex
@@ -42,21 +42,16 @@ enum TextLists {
     private static let longestPrefix = 5
 
     /// Cheap, unlike `handleReturn`, which only needs to look at the edit if this is so.
-    static func isAfterLineBreak(_ text: AttributedString, _ selection: AttributedTextSelection) -> Bool {
-        guard let cursor = start(of: selection, in: text), cursor > text.startIndex else { return false }
+    static func isAfterLineBreak(_ text: AttributedString, _ selection: TextCursor) -> Bool {
+        let cursor = selection.start(in: text)
+        guard cursor > text.startIndex else { return false }
         return text.characters[text.characters.index(before: cursor)].isNewline
     }
 
-    private static func start(of selection: AttributedTextSelection, in text: AttributedString) -> AttributedString.Index? {
-        switch selection.indices(in: text) {
-        case .insertionPoint(let index): index
-        case .ranges(let ranges): ranges.ranges.first?.lowerBound ?? text.startIndex
-        }
-    }
-
     /// Back into plain paragraphs when all touched ones already are `kind`.
-    static func toggle(_ kind: ListKind, text: inout AttributedString, selection: inout AttributedTextSelection) {
-        let (lower, upper) = offsets(of: selection, in: text)
+    static func toggle(_ kind: ListKind, text: inout AttributedString, selection: inout TextCursor) {
+        let selected = selection.offsets(in: text)
+        let (lower, upper) = (selected.lowerBound, selected.upperBound)
         let all = lines(of: text)
         var touched = all.filter { line in
             lower == upper ? line.start <= lower && lower <= line.end : line.start < upper && lower <= line.end
@@ -76,7 +71,7 @@ enum TextLists {
 
     /// Continues a list after Return, or ends it when Return was pressed on an empty item. `old` is the text before the edit.
     @discardableResult
-    static func handleReturn(old: AttributedString, text: inout AttributedString, selection: inout AttributedTextSelection) -> Bool {
+    static func handleReturn(old: AttributedString, text: inout AttributedString, selection: inout TextCursor) -> Bool {
         let before = Array(old.characters)
         let after = Array(text.characters)
         guard after.count == before.count + 1 else { return false }
@@ -86,9 +81,9 @@ enum TextLists {
         // In a run of line breaks any spot gives the same text: prefer the cursor.
         var earliest = common
         while earliest > 0, after[earliest - 1] == after[common] { earliest -= 1 }
-        let (cursor, cursorEnd) = offsets(of: selection, in: text)
+        let selected = selection.offsets(in: text)
         var at = earliest
-        if cursor == cursorEnd, cursor - 1 >= earliest, cursor - 1 <= common { at = cursor - 1 }
+        if selected.isEmpty, selected.lowerBound - 1 >= earliest, selected.lowerBound - 1 <= common { at = selected.lowerBound - 1 }
 
         var start = at
         while start > 0, !after[start - 1].isNewline { start -= 1 }
@@ -108,7 +103,7 @@ enum TextLists {
         return true
     }
 
-    private static func renumber(_ text: inout AttributedString, selection: inout AttributedTextSelection) {
+    private static func renumber(_ text: inout AttributedString, selection: inout TextCursor) {
         var edits: [Edit] = []
         var next = 1
         for line in lines(of: text) {
@@ -117,12 +112,12 @@ enum TextLists {
             next += 1
         }
         guard !edits.isEmpty else { return }
-        let (lower, upper) = offsets(of: selection, in: text)
-        apply(edits, to: &text, selection: &selection, lower: lower, upper: upper)
+        let selected = selection.offsets(in: text)
+        apply(edits, to: &text, selection: &selection, lower: selected.lowerBound, upper: selected.upperBound)
     }
 
     /// Back to front, moving the selection along.
-    private static func apply(_ edits: [Edit], to text: inout AttributedString, selection: inout AttributedTextSelection, lower: Int, upper: Int) {
+    private static func apply(_ edits: [Edit], to text: inout AttributedString, selection: inout TextCursor, lower: Int, upper: Int) {
         func moved(_ offset: Int) -> Int {
             var result = offset
             for edit in edits where edit.at <= offset {
@@ -135,13 +130,11 @@ enum TextLists {
             return result
         }
         for edit in edits.sorted(by: { $0.at > $1.at }) {
-            let from = index(edit.at, in: text)
-            let to = index(edit.at + edit.remove, in: text)
+            let from = text.index(atCharacter: edit.at)
+            let to = text.index(atCharacter: edit.at + edit.remove)
             text.replaceSubrange(from..<to, with: AttributedString(edit.insert))
         }
-        let newLower = index(moved(lower), in: text)
-        let newUpper = index(moved(upper), in: text)
-        selection = newLower == newUpper ? AttributedTextSelection(insertionPoint: newLower) : AttributedTextSelection(range: newLower..<newUpper)
+        selection.select(moved(lower)..<moved(upper), in: text)
     }
 
     private static func lines(of text: AttributedString) -> [Line] {
@@ -153,22 +146,5 @@ enum TextLists {
             start += piece.count + 1
         }
         return result
-    }
-
-    private static func offsets(of selection: AttributedTextSelection, in text: AttributedString) -> (Int, Int) {
-        let chars = text.characters
-        switch selection.indices(in: text) {
-        case .insertionPoint(let index):
-            let offset = chars.distance(from: chars.startIndex, to: index)
-            return (offset, offset)
-        case .ranges(let ranges):
-            guard let first = ranges.ranges.first, let last = ranges.ranges.last else { return (0, 0) }
-            return (chars.distance(from: chars.startIndex, to: first.lowerBound), chars.distance(from: chars.startIndex, to: last.upperBound))
-        }
-    }
-
-    private static func index(_ offset: Int, in text: AttributedString) -> AttributedString.Index {
-        let chars = text.characters
-        return chars.index(chars.startIndex, offsetBy: min(max(0, offset), chars.count))
     }
 }

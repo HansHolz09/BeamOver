@@ -139,7 +139,7 @@ private struct IncomingPanelView: View {
                 IncomingCard(card: Live(id: offer.id, offer.transfer), onAnswer: { answer(offer.id, $0) })
                     // The card's tint is see-through; on the desktop it needs the glass
                     // beneath.
-                    .glassEffect(.regular, in: .rect(cornerRadius: 22))
+                    .glassBackground(in: .rect(cornerRadius: Corner.card))
                     .transition(.card)
             }
             if let text = state.text {
@@ -195,11 +195,11 @@ struct ArrivedTextCard: View {
                         RichTextBridge.copy(plain: item.plain ?? "", html: nil)
                         onDismiss?()
                     }
-                    .buttonStyle(.glass)
+                    .glassButton()
                 }
             }
         }
         .padding(16)
-        .glassEffect(.regular, in: .rect(cornerRadius: 22))
+        .glassBackground(in: .rect(cornerRadius: Corner.card))
     }
 }

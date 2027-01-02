@@ -10,7 +10,7 @@ struct BeamOverMacApp: App {
 
     init() {
         // Control Center keeps its own render of the control: refresh it so an updated icon shows.
-        ControlCenter.shared.reloadAllControls()
+        if #available(macOS 26.0, *) { ControlCenter.shared.reloadAllControls() }
     }
 
     var body: some Scene {
@@ -23,7 +23,7 @@ struct BeamOverMacApp: App {
         }
         .defaultSize(MainWindow.defaultSize)
         // Started by the share extension to send in the background: no window.
-        .defaultLaunchBehavior(app.startedForShare ? .suppressed : .automatic)
+        .opens(unless: app.startedForShare)
         .commands { BeamOverCommands(composer: app.composer, engine: app.engine) }
 
         Settings {
@@ -33,6 +33,13 @@ struct BeamOverMacApp: App {
                 .providesOpenWindow(to: app)
         }
 
+    }
+}
+
+private extension Scene {
+    /// Before macOS 15, `AppDelegate` only closes the window again.
+    func opens(unless suppressed: Bool) -> some Scene {
+        if #available(macOS 15.0, *) { return defaultLaunchBehavior(suppressed ? .suppressed : .automatic) } else { return self }
     }
 }
 

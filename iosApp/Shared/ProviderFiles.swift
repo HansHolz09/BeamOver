@@ -26,44 +26,73 @@ enum ProviderFiles {
         let underlying: Error?
     }
 
-    /// The first read starts before this suspends: a drop's items have to begin loading while the drop is
-    /// being handled.
-    nonisolated(nonsending) static func file(from provider: NSItemProvider, into directory: URL) async throws -> OutgoingFile {
+    /// The first read of a file, already running.
+    enum Begun {
+        case url(Pending<URL?>)
+        case contents(Pending<(URL, Bool)>)
+        case nothing
+    }
+
+    /// At once: a drop's items have to begin loading while the drop is being handled.
+    static func begin(_ provider: NSItemProvider, into directory: URL) -> Begun {
         let types = provider.registeredContentTypes
         // A file URL keeps the real name. The data flavor of such a provider is a temporary copy named
         // after its type ("MacBinary-Archiv.bin"), often without a suggestedName.
-        var problem: Error = CocoaError(.fileReadUnknown)
         if types.contains(where: { $0.conforms(to: .fileURL) }) {
-            do { return try await fileByURL(from: provider, into: directory) } catch { problem = error }
+            let url = Pending<URL?>()
+            _ = provider.loadObject(ofClass: NSURL.self) { value, _ in url.finish(.success(value as? URL)) }
+            return .url(url)
         }
-        guard let type = types.first(where: { $0.conforms(to: .data) && !$0.conforms(to: .url) }) else { throw problem }
         // Access to the original has to outlast the callback, else a copy.
-        let suggested = provider.suggestedName
-        if let file = try? await represent(provider, type, inPlace: true, suggested: suggested, into: directory) { return file }
+        return contentType(types).map { .contents(represent(provider, $0, inPlace: true, into: directory)) } ?? .nothing
+    }
+
+    private static func contentType(_ types: [UTType]) -> UTType? { types.first { $0.conforms(to: .data) && !$0.conforms(to: .url) } }
+
+    nonisolated(nonsending) static func file(from provider: NSItemProvider, into directory: URL) async throws -> OutgoingFile {
+        try await file(from: provider, begun: begin(provider, into: directory), into: directory)
+    }
+
+    nonisolated(nonsending) static func file(from provider: NSItemProvider, begun: Begun, into directory: URL) async throws -> OutgoingFile {
+        var problem: Error = CocoaError(.fileReadUnknown)
+        var original: Pending<(URL, Bool)>?
+        switch begun {
+        case .url(let url):
+            do { return try await file(at: url.value(), into: directory) } catch { problem = error }
+        case .contents(let contents):
+            original = contents
+        case .nothing:
+            break
+        }
+        guard let type = contentType(provider.registeredContentTypes) else { throw problem }
+        if let file = try? await file(of: original ?? represent(provider, type, inPlace: true, into: directory)) { return file }
         do {
-            if let file = try await represent(provider, type, inPlace: false, suggested: suggested, into: directory) { return file }
+            if let file = try await file(of: represent(provider, type, inPlace: false, into: directory)) { return file }
         } catch where !(problem is Unreadable) { problem = error } catch {}
         throw problem
     }
 
-    /// Nil if it was offered in place but is not readable there, or has no name of its own.
-    nonisolated(nonsending) private static func represent(_ provider: NSItemProvider, _ type: UTType, inPlace: Bool, suggested: String?, into directory: URL) async throws -> OutgoingFile? {
-        let (url, original): (URL, Bool) = try await withCheckedThrowingContinuation { continuation in
-            _ = provider.loadFileRepresentation(for: type, openInPlace: inPlace) { url, original, error in
-                guard let url else { continuation.resume(throwing: error ?? CocoaError(.fileReadUnknown)); return }
-                if original, inPlace { continuation.resume(returning: (url, true)); return }
-                // The system deletes its copy when this callback returns.
-                continuation.resume(with: Swift.Result { (try place(url, name: name(of: url, suggested: suggested), into: directory), false) })
-            }
+    /// The file, and whether it is the original rather than a copy.
+    private static func represent(_ provider: NSItemProvider, _ type: UTType, inPlace: Bool, into directory: URL) -> Pending<(URL, Bool)> {
+        let result = Pending<(URL, Bool)>()
+        let suggested = provider.suggestedName
+        _ = provider.loadFileRepresentation(for: type, openInPlace: inPlace) { url, original, error in
+            guard let url else { result.finish(.failure(error ?? CocoaError(.fileReadUnknown))); return }
+            if original, inPlace { result.finish(.success((url, true))); return }
+            // The system deletes its copy when this callback returns.
+            result.finish(Swift.Result { (try place(url, name: name(of: url, suggested: suggested), into: directory), false) })
         }
+        return result
+    }
+
+    /// Nil if it was offered in place but is not readable there, or has no name of its own.
+    nonisolated(nonsending) private static func file(of contents: Pending<(URL, Bool)>) async throws -> OutgoingFile? {
+        let (url, original) = try await contents.value()
         if original { return isMadeUp(url.lastPathComponent) ? nil : readable(url) }
         return OutgoingFile(url: url)
     }
 
-    nonisolated(nonsending) private static func fileByURL(from provider: NSItemProvider, into directory: URL) async throws -> OutgoingFile {
-        let url: URL? = await withCheckedContinuation { continuation in
-            _ = provider.loadObject(ofClass: NSURL.self) { value, _ in continuation.resume(returning: value as? URL) }
-        }
+    private static func file(at url: URL?, into directory: URL) throws -> OutgoingFile {
         guard let url, url.isFileURL, !isPrivate(url) else { throw CocoaError(.fileReadNoPermission) }
         if let file = readable(url) { return file }
         let scoped = url.startAccessingSecurityScopedResource()

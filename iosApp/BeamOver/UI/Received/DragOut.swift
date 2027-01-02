@@ -85,7 +85,7 @@ private struct DragLabel: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .fixedSize()
-        .background(Color.cardBackground, in: .rect(cornerRadius: 14))
+        .background(Color.cardBackground, in: .rect(cornerRadius: Corner.dragPicture))
     }
 }
 
@@ -137,7 +137,7 @@ private struct DragHandle: UIViewRepresentable {
             let picture = UIImageView(image: renderer.uiImage)
             let parameters = UIDragPreviewParameters()
             parameters.backgroundColor = .secondarySystemGroupedBackground
-            parameters.visiblePath = UIBezierPath(roundedRect: picture.bounds, cornerRadius: 14)
+            parameters.visiblePath = UIBezierPath(roundedRect: picture.bounds, cornerRadius: Corner.dragPicture)
             let target = UIDragPreviewTarget(container: view, center: CGPoint(x: min(view.bounds.midX, picture.bounds.midX), y: view.bounds.midY))
             return UITargetedDragPreview(view: picture, parameters: parameters, target: target)
         }
@@ -145,6 +145,52 @@ private struct DragHandle: UIViewRepresentable {
 }
 #else
 private struct DragsFiles: ViewModifier {
+    let urls: [URL]
+
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content.modifier(DragContainer(urls: urls))
+        } else {
+            content.overlay { FileDragHandle(urls: urls).accessibilityHidden(true) }
+        }
+    }
+}
+
+/// Before macOS 26, SwiftUI drags only one file at a time.
+private struct FileDragHandle: NSViewRepresentable {
+    let urls: [URL]
+
+    func makeNSView(context: Context) -> Handle { Handle() }
+    func updateNSView(_ view: Handle, context: Context) { view.urls = urls }
+
+    final class Handle: NSView, NSDraggingSource {
+        var urls: [URL] = []
+        private var press: NSEvent?
+
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+        override func mouseDown(with event: NSEvent) { press = event }
+        override func mouseUp(with event: NSEvent) { press = nil }
+
+        override func mouseDragged(with event: NSEvent) {
+            guard let press, hypot(event.locationInWindow.x - press.locationInWindow.x, event.locationInWindow.y - press.locationInWindow.y) > 3 else { return }
+            self.press = nil
+            let point = convert(event.locationInWindow, from: nil)
+            let items = urls.filter { FileManager.default.fileExists(atPath: $0.path) }.enumerated().map { index, url in
+                let item = NSDraggingItem(pasteboardWriter: url as NSURL)
+                let offset = CGFloat(index) * 4
+                item.setDraggingFrame(NSRect(x: point.x - 16 + offset, y: point.y - 16 - offset, width: 32, height: 32), contents: NSWorkspace.shared.icon(forFile: url.path))
+                return item
+            }
+            guard !items.isEmpty else { return }
+            beginDraggingSession(with: items, event: press, source: self)
+        }
+
+        func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation { .copy }
+    }
+}
+
+@available(macOS 26.0, *)
+private struct DragContainer: ViewModifier {
     let urls: [URL]
     @Namespace private var container
 

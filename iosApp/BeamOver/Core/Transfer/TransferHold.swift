@@ -6,7 +6,7 @@ import Foundation
 #endif
 
 /// What a running transfer holds: the screen stays on, and the app gets time in the background (a `BackgroundTask`, for large
-/// transfers also a `ContinuedTask`). `onExpire` runs once neither lasts any longer and must end the transfer synchronously.
+/// transfers on iOS 26 also a `ContinuedTask`). `onExpire` runs once neither lasts any longer and must end the transfer synchronously.
 @MainActor
 final class TransferHold {
     /// Shown in the background as done, not as failed. Set before `end()`.
@@ -54,6 +54,7 @@ final class TransferHold {
 
     /// Apple allows this only for work the user started, while the app is in front. Harmless to call again.
     func continueInBackground(title: String, subtitle: String, bytes: Int64, bluetooth: Bool = false) {
+        guard #available(iOS 26.0, *) else { return }
         guard !ended, continued == nil, bytes >= Self.continuedSize(bluetooth: bluetooth), UIApplication.shared.applicationState == .active else { return }
         continued = ContinuedTask(title: title, subtitle: subtitle, bytes: bytes, onRefused: { [weak self] in self?.continued = nil },
                                   onExpired: { [weak self] in self?.continuedExpired() })
@@ -91,13 +92,15 @@ final class TransferHold {
 private final class ContinuedTask {
     private(set) var isRunning = false
     private let identifier = "\(Bundle.main.bundleIdentifier ?? "").transfer.\(UUID().uuidString)"
-    private var task: BGContinuedProcessingTask?
+    /// A `BGContinuedProcessingTask`, which a stored property can't name before iOS 26.
+    private var task: BGTask?
     private var ended = false
     private var done: Int64 = 0
     private var total: Int64
     private let onRefused: @MainActor () -> Void
     private let onExpired: @MainActor () -> Void
 
+    @available(iOS 26.0, *)
     init(title: String, subtitle: String, bytes: Int64, onRefused: @escaping @MainActor () -> Void, onExpired: @escaping @MainActor () -> Void) {
         total = bytes
         self.onRefused = onRefused
@@ -133,8 +136,9 @@ private final class ContinuedTask {
 
     /// iOS ends tasks that seem stuck first, so this has to be the real progress.
     private func report() {
-        task?.progress.totalUnitCount = max(1, total)
-        task?.progress.completedUnitCount = done
+        guard #available(iOS 26.0, *), let task = task as? BGContinuedProcessingTask else { return }
+        task.progress.totalUnitCount = max(1, total)
+        task.progress.completedUnitCount = done
     }
 
     func end(success: Bool) {
@@ -149,7 +153,7 @@ private final class ContinuedTask {
         task = nil
     }
 
-    private func started(_ task: BGContinuedProcessingTask) {
+    private func started(_ task: BGTask) {
         guard !ended else { return task.setTaskCompleted(success: true) }
         beamOverLog.info("Background: iOS lets the transfer continue")
         self.task = task

@@ -22,7 +22,7 @@ struct ComposerView: View {
 
     @Binding var mode: ComposeMode
     @Binding var text: AttributedString
-    @Binding var selection: AttributedTextSelection
+    @Binding var selection: TextCursor
     @Binding var files: [OutgoingFile]
     var notify: (String) -> Void = { _ in }
     #if os(iOS)
@@ -38,14 +38,25 @@ struct ComposerView: View {
     @State private var importing = false
     @State private var photoItems: [PhotosPickerItem] = []
     @FocusState private var editorFocused: Bool
+    /// The same of `RichTextView`, which SwiftUI's focus doesn't know.
+    @State private var richEditorFocused = false
     #if os(iOS)
     @State private var keyboardRoom: KeyboardRoom?
     @State private var keyboardBarTop = CGFloat.infinity
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     private var formatsOnKeyboard: Bool { keyboardRoom.map { !$0.formatsFit } ?? false }
+    private var hidesTitle: Bool {
+        // Before, hiding it changes the very room this depends on, and it would come and go without end.
+        if #available(iOS 26.0, *) { formatsOnKeyboard && verticalSizeClass == .compact } else { false }
+    }
     private var barRoom: CGFloat {
-        guard formatsOnKeyboard, let keyboardRoom else { return 0 }
+        // `RichTextView`'s bar is part of the keyboard.
+        guard #available(iOS 26.0, *), formatsOnKeyboard, let keyboardRoom else { return 0 }
         return keyboardRoom.overlap(barTop: keyboardBarTop) + 8
+    }
+    /// From iOS 26 on the system keeps one itself.
+    private var gapAboveKeyboard: CGFloat {
+        if #available(iOS 26.0, *) { 0 } else { keyboardRoom == nil ? 0 : 10 }
     }
     #endif
 
@@ -81,9 +92,9 @@ struct ComposerView: View {
                 .foregroundStyle(.secondary)
         }
         .padding(Self.cardPadding)
-        .background(Color.cardBackground, in: .rect(cornerRadius: 28))
-        .clipShape(.rect(cornerRadius: 28))
-        .onChange(of: mode) { if mode != .text { editorFocused = false } }
+        .background(Color.cardBackground, in: .rect(cornerRadius: Corner.composer))
+        .clipShape(.rect(cornerRadius: Corner.composer))
+        .onChange(of: mode) { if mode != .text { editorFocused = false; richEditorFocused = false } }
         .selectionFeedback(trigger: mode)
         .fileImporter(isPresented: $importing, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result else { return }
@@ -113,15 +124,11 @@ struct ComposerView: View {
             formatRow
             #endif
 
-            TextEditor(text: $text, selection: $selection)
-                .focused($editorFocused)
-                .font(.body)
-                .scrollContentBackground(.hidden)
-                .attributedTextFormattingDefinition(BeamOverTextFormatting())
+            editor
                 // Second to an empty Files tab, it starts at that tab's height and grows with its text.
                 .frame(minHeight: level && !textFirst ? nil : min(Self.editorHeight, editorLimit), maxHeight: min(340, editorLimit))
                 .padding(Self.editorPadding)
-                .background(Color.fieldBackground, in: .rect(cornerRadius: 18))
+                .background(Color.fieldBackground, in: .rect(cornerRadius: Corner.field))
                 .overlay(alignment: .topLeading) {
                     if text.characters.isEmpty {
                         Text("Write or paste text …", comment: "Placeholder of the text editor")
@@ -138,26 +145,44 @@ struct ComposerView: View {
                             .allowsHitTesting(false)
                     }
                 }
-                // The system's "Aa" panel offers far more than BeamOver sends.
-                .textInputFormattingControlVisibility(.hidden, for: .all)
                 .onChange(of: text) { old, new in continueList(old: old, new: new) }
         }
         #if os(iOS)
-        .reportsKeyboardRoom($keyboardRoom, typing: editorFocused && keyboardUp, covered: covered)
-        .padding(.bottom, barRoom)
+        .reportsKeyboardRoom($keyboardRoom, typing: (editorFocused || richEditorFocused) && keyboardUp, covered: covered)
+        .padding(.bottom, barRoom + gapAboveKeyboard)
         .id(Self.editorPage)
         .onChange(of: keyboardRoom) { if keyboardRoom != nil { reveal() } }
         .onChange(of: barRoom) { if keyboardRoom != nil { reveal() } }
         .onChange(of: text) { if keyboardRoom != nil { reveal() } }
         .toolbar {
-            if formatsOnKeyboard {
+            if #available(iOS 26.0, *), formatsOnKeyboard {
                 ToolbarItem(placement: .keyboard) { keyboardFormats }
             }
         }
         // Lying down, an iPhone has room for hardly more than a line between its title and the
         // keyboard.
-        .toolbarVisibility(formatsOnKeyboard && verticalSizeClass == .compact ? .hidden : .automatic, for: .navigationBar)
+        .toolbar(hidesTitle ? .hidden : .automatic, for: .navigationBar)
         #endif
+    }
+
+    @ViewBuilder
+    private var editor: some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            TextEditor(text: $text, selection: $selection.selection)
+                .focused($editorFocused)
+                .font(.body)
+                .scrollContentBackground(.hidden)
+                .attributedTextFormattingDefinition(BeamOverTextFormatting.Definition())
+                // The system's "Aa" panel offers far more than BeamOver sends.
+                .textInputFormattingControlVisibility(.hidden, for: .all)
+        } else {
+            #if os(iOS)
+            RichTextView(text: $text, cursor: $selection, isFocused: $richEditorFocused,
+                         keyboardBar: formatsOnKeyboard ? AnyView(keyboardFormats) : nil)
+            #else
+            RichTextView(text: $text, cursor: $selection, isFocused: $richEditorFocused)
+            #endif
+        }
     }
 
     /// Without files the tabs share the height of the first, unless the keyboard leaves too little room.
@@ -211,25 +236,55 @@ struct ComposerView: View {
     }
     #endif
 
+    @ViewBuilder
     private var pasteButton: some View {
-        PasteButton(supportedContentTypes: [.html, .flatRTFD, .rtf, .plainText]) { providers in
-            Task { @MainActor in
-                if var pasted = await RichTextBridge.load(from: providers) {
-                    BeamOverTextFormatting().constrain(&pasted)
-                    withMotion { text = pasted }
-                    selection = AttributedTextSelection()
-                }
+        #if os(macOS)
+        if #available(macOS 26.0, *) {
+            systemPasteButton
+        } else {
+            // The system's is smaller than the buttons around it, and macOS doesn't ask before pasting.
+            Button {
+                if let pasted = PasteboardText.read(.general) { replaceText(with: pasted) }
+            } label: {
+                Image(systemName: "doc.on.clipboard").frame(width: 22, height: 22)
             }
+            .glassCircleButton()
+            .accessibilityLabel(Text("Paste"))
         }
+        #else
+        if #available(iOS 26.0, *) {
+            systemPasteButton
+        } else {
+            RoundPasteButton(action: paste).fixedSize()
+        }
+        #endif
+    }
+
+    private func paste(_ providers: [NSItemProvider]) {
+        Task { @MainActor in
+            if let pasted = await RichTextBridge.load(from: providers) { replaceText(with: pasted) }
+        }
+    }
+
+    private func replaceText(with pasted: AttributedString) {
+        var pasted = pasted
+        BeamOverTextFormatting.constrain(&pasted)
+        withMotion { text = pasted }
+        selection = TextCursor()
+    }
+
+    private var systemPasteButton: some View {
+        PasteButton(supportedContentTypes: Self.pasteTypes, payloadAction: paste)
         .labelStyle(.iconOnly)
         .buttonBorderShape(.circle)
         .tint(Color.prominentFill)
     }
 
+    static let pasteTypes: [UTType] = [.html, .flatRTFD, .rtf, .plainText]
+
     private var clearButton: some View {
         Button(action: clear) { Image(systemName: "xmark").frame(width: 22, height: 22) }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
+            .glassCircleButton()
             .disabled(text.characters.isEmpty)
             .accessibilityLabel(clearLabel)
     }
@@ -238,7 +293,7 @@ struct ComposerView: View {
 
     private func clear() {
         withMotion { text = AttributedString() }
-        selection = AttributedTextSelection()
+        selection = TextCursor()
         Feedback.notify(.removed)
     }
 
@@ -258,12 +313,12 @@ struct ComposerView: View {
 
     /// A list's prefix has no formatting: put before the cursor, it would change the style of what is typed
     /// next.
-    private func keepingStyle<Result>(_ text: inout AttributedString, _ selection: inout AttributedTextSelection,
-                                      _ change: (inout AttributedString, inout AttributedTextSelection) -> Result) -> Result {
+    private func keepingStyle<Result>(_ text: inout AttributedString, _ selection: inout TextCursor,
+                                      _ change: (inout AttributedString, inout TextCursor) -> Result) -> Result {
         let style = selection.typingAttributes(in: text)
         let result = change(&text, &selection)
-        if case .insertionPoint = selection.indices(in: text) {
-            text.transformAttributes(in: &selection) {
+        if selection.isEmpty(in: text) {
+            selection.transformAttributes(in: &text) {
                 $0[FontKey.self] = style[FontKey.self]
                 $0[UnderlineKey.self] = style[UnderlineKey.self]
                 $0[StrikeKey.self] = style[StrikeKey.self]
@@ -281,26 +336,10 @@ struct ComposerView: View {
     private var formats: [TextFormat] {
         let listKind = listKind
         return [
-            TextFormat(symbol: "bold", label: String(localized: "Bold"), active: isBold) {
-                let on = !isBold
-                text.transformAttributes(in: &selection) {
-                    $0[FontKey.self] = BeamOverTextFormatting.font(bold: on, italic: BeamOverTextFormatting.traits(of: $0[FontKey.self]).italic)
-                }
-            },
-            TextFormat(symbol: "italic", label: String(localized: "Italic"), active: isItalic) {
-                let on = !isItalic
-                text.transformAttributes(in: &selection) {
-                    $0[FontKey.self] = BeamOverTextFormatting.font(bold: BeamOverTextFormatting.traits(of: $0[FontKey.self]).bold, italic: on)
-                }
-            },
-            TextFormat(symbol: "underline", label: String(localized: "Underline"), active: isUnderlined) {
-                let on = !isUnderlined
-                text.transformAttributes(in: &selection) { $0[UnderlineKey.self] = on ? .single : nil }
-            },
-            TextFormat(symbol: "strikethrough", label: String(localized: "Strikethrough"), active: isStruck) {
-                let on = !isStruck
-                text.transformAttributes(in: &selection) { $0[StrikeKey.self] = on ? .single : nil }
-            },
+            TextFormat(symbol: "bold", label: String(localized: "Bold"), active: isBold) { selection.toggle(.bold, in: &text) },
+            TextFormat(symbol: "italic", label: String(localized: "Italic"), active: isItalic) { selection.toggle(.italic, in: &text) },
+            TextFormat(symbol: "underline", label: String(localized: "Underline"), active: isUnderlined) { selection.toggle(.underline, in: &text) },
+            TextFormat(symbol: "strikethrough", label: String(localized: "Strikethrough"), active: isStruck) { selection.toggle(.strikethrough, in: &text) },
             TextFormat(symbol: "list.bullet", label: String(localized: "Bulleted List"), active: listKind == .bullet) {
                 keepingStyle(&text, &selection) { TextLists.toggle(.bullet, text: &$0, selection: &$1) }
             },
@@ -374,7 +413,7 @@ struct ComposerView: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .buttonStyle(.glass)
+            .glassButton()
             .controlSize(.large)
             .fixedSize(horizontal: false, vertical: true)
         }

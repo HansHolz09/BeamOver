@@ -7,7 +7,7 @@ struct MacSettingsView: View {
 
     /// `-settingsPage <page>` (debug builds) opens that page, `devices` the Receiving page with the list of
     /// devices.
-    @State private var page = Self.launchPage ?? .general
+    @State fileprivate var page = Self.launchPage ?? .general
     private static var launchPage: Page? {
         #if DEBUG
         switch UserDefaults.standard.string(forKey: "settingsPage") {
@@ -23,12 +23,7 @@ struct MacSettingsView: View {
     var body: some View {
         // Nothing of its own about the window: SwiftUI titles it after the tab and lets it take the
         // page's height, content and title bar moving together.
-        TabView(selection: $page) {
-            Tab(value: Page.general) { GeneralSettings() } label: { Label("General", systemImage: "gearshape") }
-            Tab(value: Page.receiving) { ReceivingSettings() } label: { Label("Receiving", systemImage: "tray.and.arrow.down") }
-            Tab(value: Page.connections) { ConnectionsSettings() } label: { Label("Connections", systemImage: "network") }
-            Tab(value: Page.about) { AboutSettings() } label: { Label("About", systemImage: "info.circle") }
-        }
+        tabs
         .frame(width: 520)
         #if DEBUG
         // A distributed notification switches the page from outside, for screenshots of the resize
@@ -43,6 +38,32 @@ struct MacSettingsView: View {
             app.requestedSettingsPage = nil
         }
     }
+}
+
+private extension MacSettingsView {
+    @ViewBuilder
+    var tabs: some View {
+        if #available(macOS 15.0, *) {
+            TabView(selection: $page) {
+                Tab(value: Page.general) { GeneralSettings() } label: { generalLabel }
+                Tab(value: Page.receiving) { ReceivingSettings() } label: { receivingLabel }
+                Tab(value: Page.connections) { ConnectionsSettings() } label: { connectionsLabel }
+                Tab(value: Page.about) { AboutSettings() } label: { aboutLabel }
+            }
+        } else {
+            TabView(selection: $page) {
+                GeneralSettings().tabItem { generalLabel }.tag(Page.general)
+                ReceivingSettings().tabItem { receivingLabel }.tag(Page.receiving)
+                ConnectionsSettings().tabItem { connectionsLabel }.tag(Page.connections)
+                AboutSettings().tabItem { aboutLabel }.tag(Page.about)
+            }
+        }
+    }
+
+    var generalLabel: some View { Label("General", systemImage: "gearshape") }
+    var receivingLabel: some View { Label("Receiving", systemImage: "tray.and.arrow.down") }
+    var connectionsLabel: some View { Label("Connections", systemImage: "network") }
+    var aboutLabel: some View { Label("About", systemImage: "info.circle") }
 }
 
 /// Exactly as tall as its content, so the settings window takes each page's height instead of scrolling.
@@ -86,7 +107,7 @@ private struct RunningSection: View {
             }
             Toggle("Show in Menu Bar", isOn: $app.showsInMenuBar)
         } footer: {
-            Text("In the menu bar, BeamOver keeps running after you close its window, so other devices can still send to this Mac, and it opens at login without a window.")
+            Text("In the menu bar, BeamOver keeps running after you close its window, so other devices can still send to this Mac, and it opens at login without a window.").sectionFooter()
         }
     }
 }
@@ -113,7 +134,7 @@ private struct NotificationsSection: View {
                 }
             }
         } footer: {
-            Text("Notifications show offers, texts and saved files while BeamOver's window isn't in front.")
+            Text("Notifications show offers, texts and saved files while BeamOver's window isn't in front.").sectionFooter()
         }
     }
 }
@@ -126,7 +147,7 @@ private struct DustSection: View {
             Section {
                 DustAnimationToggle()
             } footer: {
-                DustAnimationToggle.footer
+                DustAnimationToggle.footer.sectionFooter()
             }
         }
     }
@@ -164,7 +185,7 @@ private struct OtherWiFiSection: View {
         } header: {
             Text("Wi-Fi of Other Devices", comment: "Settings section: joining an Android device's Wi-Fi for files")
         } footer: {
-            Text("With Location access, this Mac sees the names of Wi-Fi networks and can join an Android device's Wi-Fi for files. Afterwards, it goes back to the network it was on before.", comment: "Footer of the settings section about other devices' Wi-Fi")
+            Text("With Location access, this Mac sees the names of Wi-Fi networks and can join an Android device's Wi-Fi for files. Afterwards, it goes back to the network it was on before.", comment: "Footer of the settings section about other devices' Wi-Fi").sectionFooter()
         }
     }
 }

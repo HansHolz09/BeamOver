@@ -56,9 +56,6 @@ struct DropPeerCell: View {
                     .opacity(targeted ? 1 : 0)
             }
             .animation(.bouncy(duration: 0.3), value: targeted)
-            .onDrop(of: DropContent.types, isTargeted: $targeted) { providers in
-                DropContent.load(providers, then: onDrop)
-                return true
-            }
+            .takesDrops(isTargeted: $targeted, take: onDrop)
     }
 }

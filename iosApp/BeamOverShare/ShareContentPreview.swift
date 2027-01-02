@@ -49,7 +49,7 @@ struct ShareContentPreview: View {
             }
         }
         .padding(16)
-        .background(Color.cardBackground, in: .rect(cornerRadius: 22))
+        .background(Color.cardBackground, in: .rect(cornerRadius: Corner.card))
     }
 
     private func symbol(for file: OutgoingFile) -> String {

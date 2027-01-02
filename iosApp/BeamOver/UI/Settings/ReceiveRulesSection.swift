@@ -11,7 +11,7 @@ struct ReceiveRulesSection: View {
         let identity = engine.identity
         let rules = identity.receiveRules
         Section {
-            Picker("Accept Automatically", selection: Binding(
+            SettingPicker("Accept Automatically", selection: Binding(
                 get: { rules.autoAccept },
                 set: { identity.receiveRules = identity.receiveRules.withAutoAccept(choice: $0) })) {
                 Text("No One", comment: "Accept automatically: nobody").tag(AutoAccept.nobody)
@@ -20,7 +20,7 @@ struct ReceiveRulesSection: View {
             }
             if rules.autoAccept != .everyone {
                 EveryoneForNowRow()
-                Picker("Unknown Devices", selection: Binding(
+                SettingPicker("Unknown Devices", selection: Binding(
                     get: { rules.unknownDevices },
                     set: { identity.receiveRules = identity.receiveRules.doCopy(autoAccept: rules.autoAccept, unknownDevices: $0, askAboveBytes: rules.askAboveBytes, everyoneUntilMillis: rules.everyoneUntilMillis) })) {
                     Text("Ask", comment: "Unknown devices: ask the user").tag(UnknownDevices.ask)
@@ -28,7 +28,7 @@ struct ReceiveRulesSection: View {
                 }
             }
             if rules.autoAccept != .nobody || rules.everyoneUntilMillis != 0 {
-                Picker("Ask Before Large Files", selection: Binding(
+                SettingPicker("Ask Before Large Files", selection: Binding(
                     get: { rules.askAboveBytes },
                     set: { identity.receiveRules = identity.receiveRules.doCopy(autoAccept: rules.autoAccept, unknownDevices: rules.unknownDevices, askAboveBytes: $0, everyoneUntilMillis: rules.everyoneUntilMillis) })) {
                     Text("Off", comment: "A setting that is off: notifications, or asking before large files").tag(Int64(0))
@@ -43,7 +43,7 @@ struct ReceiveRulesSection: View {
         } footer: {
             let summary = ReceiveSummary.text(rules, localSend: engine.localSend.enabled)
             // Cross-fading, a longer text would reach over the rows above.
-            Text(summary).transaction(value: summary) { $0.animation = nil }
+            Text(summary).transaction(value: summary) { $0.animation = nil }.sectionFooter()
         }
     }
 
@@ -144,5 +144,45 @@ enum ReceiveSummary {
     /// Why a LocalSend device never becomes a trusted one in this build (`LocalSendTLS.verifiesSenders`).
     static var localSendIsAsked: String {
         String(localized: "BeamOver can't verify LocalSend devices here, so it never accepts their files without asking you.", comment: "Settings: LocalSend devices can't become trusted devices on this device")
+    }
+}
+
+/// A picker that goes below its title where both don't fit beside each other. Before iOS 26 the system squeezes
+/// them instead.
+private struct SettingPicker<Value: Hashable, Options: View>: View {
+    let title: LocalizedStringKey
+    @Binding var selection: Value
+    let options: Options
+
+    init(_ title: LocalizedStringKey, selection: Binding<Value>, @ViewBuilder options: () -> Options) {
+        self.title = title
+        _selection = selection
+        self.options = options()
+    }
+
+    var body: some View {
+        let picker = Picker(title, selection: $selection) { options }
+        #if os(iOS)
+        if #available(iOS 26.0, *) {
+            picker
+        } else {
+            let menu = picker.labelsHidden().pickerStyle(.menu).tint(.secondary).fixedSize()
+            let label = Text(title).accessibilityHidden(true)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    label.lineLimit(1)
+                    Spacer()
+                    // Its own margin, which would indent it.
+                    menu.padding(.trailing, -12)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    label
+                    menu.padding(.leading, -12)
+                }
+            }
+        }
+        #else
+        picker
+        #endif
     }
 }

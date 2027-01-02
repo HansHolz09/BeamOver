@@ -8,7 +8,7 @@ struct BeamOverApp: App {
 
     init() {
         // Control Center keeps its own render of the control: without this an updated icon doesn't show.
-        ControlCenter.shared.reloadAllControls()
+        if #available(iOS 18.0, *) { ControlCenter.shared.reloadAllControls() }
     }
 
     var body: some Scene {

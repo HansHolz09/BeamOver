@@ -29,7 +29,7 @@ struct AirDropHintSheet: View {
                     Image(systemName: "wifi.exclamationmark")
                         .font(.system(size: 44, weight: .semibold))
                         .foregroundStyle(.tint)
-                        .symbolEffect(.bounce, options: .nonRepeating)
+                        .bouncesOnce()
                         .padding(.top, 8)
                     explanation
                 }
@@ -55,7 +55,7 @@ struct AirDropHintSheet: View {
                 })
                 #endif
                 Button("Cancel") { dismiss() }
-                    .buttonStyle(.glass)
+                    .glassButton()
             }
             .controlSize(.large)
         }
@@ -173,3 +173,10 @@ private struct AirDropPresenter: UIViewControllerRepresentable {
     }
 }
 #endif
+
+private extension View {
+    @ViewBuilder
+    func bouncesOnce() -> some View {
+        if #available(iOS 18.0, macOS 15.0, *) { symbolEffect(.bounce, options: .nonRepeating) } else { self }
+    }
+}

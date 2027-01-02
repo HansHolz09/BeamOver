@@ -81,15 +81,17 @@ struct ReceivedCard: View, Equatable {
                         RichTextBridge.copy(plain: item.plain ?? "", html: item.html)
                         Feedback.notify(.tick)
                     } label: {
-                        Label("Copy", systemImage: "doc.on.doc")
+                        Label("Copy", systemImage: "doc.on.doc").evenLabel()
                     }
                     .buttonStyle(.prominent)
                     if item.html != nil {
-                        Button("Without Formatting") {
+                        Button {
                             RichTextBridge.copy(plain: item.plain ?? "", html: nil)
                             Feedback.notify(.tick)
+                        } label: {
+                            Text("Without Formatting").evenLabel()
                         }
-                        .buttonStyle(.glass)
+                        .glassButton()
                     }
                 }
                 .font(.subheadline)
@@ -136,7 +138,7 @@ struct ReceivedCard: View, Equatable {
             }
         }
         .padding(16)
-        .background(Color.cardBackground, in: .rect(cornerRadius: 22))
+        .background(Color.cardBackground, in: .rect(cornerRadius: Corner.card))
         .sheet(isPresented: $showFull) { TextDetailSheet(item: item, onEdit: { showFull = false; onEdit() }) }
     }
 }

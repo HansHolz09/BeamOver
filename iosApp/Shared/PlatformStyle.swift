@@ -61,7 +61,12 @@ private struct OnProminentFill: ViewModifier {
     @Environment(\.self) private var environment
 
     func body(content: Content) -> some View {
-        content.foregroundStyle(Color.prominentFill.readableLabel(in: environment))
+        content.foregroundStyle(isPale ? .secondary : Color.prominentFill.readableLabel(in: environment))
+    }
+
+    /// A disabled button, which loses its fill before iOS 26.
+    private var isPale: Bool {
+        if #available(iOS 26.0, macOS 26.0, *) { false } else { !environment.isEnabled }
     }
 }
 
@@ -70,11 +75,11 @@ private struct OnProminentFill: ViewModifier {
 struct ProminentButtonStyle: PrimitiveButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         #if os(iOS)
-        Button(role: configuration.role, action: configuration.trigger) {
+        let button = Button(role: configuration.role, action: configuration.trigger) {
             configuration.label.onProminentFill()
         }
-        .buttonStyle(.glassProminent)
         .tint(Color.prominentFill)
+        if #available(iOS 26.0, *) { button.buttonStyle(.glassProminent) } else { button.buttonStyle(.borderedProminent) }
         #else
         Button(configuration)
             .buttonStyle(.borderedProminent)

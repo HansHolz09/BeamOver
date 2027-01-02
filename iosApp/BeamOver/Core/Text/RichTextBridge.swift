@@ -14,18 +14,32 @@ enum RichTextBridge {
         var result = AttributedString()
         for run in RichRuns.shared.parse(html: html) {
             var piece = AttributedString(run.text)
-            if run.bold || run.italic {
-                var font = Font.body
-                if run.bold { font = font.bold() }
-                if run.italic { font = font.italic() }
-                piece[FontKey.self] = font
-            }
+            if let font = font(bold: run.bold, italic: run.italic) { piece[FontKey.self] = font }
             if run.underline { piece[UnderlineKey.self] = .single }
             if run.strike { piece[StrikeKey.self] = .single }
             if let link = run.link, let url = URL(string: link) { piece[LinkKey.self] = url }
             result.append(piece)
         }
         return result
+    }
+
+    /// Before 26 a font doesn't say what it is, but all fonts in BeamOver's texts are made by `font(bold:italic:)`.
+    static func traits(of font: Font, in context: Font.Context) -> (bold: Bool, italic: Bool) {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            let resolved = font.resolve(in: context)
+            return (resolved.isBold, resolved.isItalic)
+        }
+        for (bold, italic) in [(true, false), (false, true), (true, true)] where font == self.font(bold: bold, italic: italic) { return (bold, italic) }
+        return (false, false)
+    }
+
+    /// Nil is the plain body font.
+    static func font(bold: Bool, italic: Bool) -> Font? {
+        guard bold || italic else { return nil }
+        var font = Font.body
+        if bold { font = font.bold() }
+        if italic { font = font.italic() }
+        return font
     }
 
     /// For the RTF flavor on the clipboard and in a drag.
@@ -74,14 +88,7 @@ enum RichTextBridge {
                 .replacingOccurrences(of: "\u{FFFC}", with: "")
             var piece = AttributedString(string)
             let font = attributes[.font] as? PlatformFont
-            let bold = font?.isBold ?? false
-            let italic = font?.isItalic ?? false
-            if bold || italic {
-                var font = Font.body
-                if bold { font = font.bold() }
-                if italic { font = font.italic() }
-                piece[FontKey.self] = font
-            }
+            if let font = Self.font(bold: font?.isBold ?? false, italic: font?.isItalic ?? false) { piece[FontKey.self] = font }
             if let underline = attributes[.underlineStyle] as? Int, underline != 0 { piece[UnderlineKey.self] = .single }
             if let strike = attributes[.strikethroughStyle] as? Int, strike != 0 { piece[StrikeKey.self] = .single }
             if let url = attributes[.link] as? URL { piece[LinkKey.self] = url }
@@ -150,9 +157,7 @@ enum RichTextBridge {
             var piece = RichText.shared.escape(text: String(text[run.range].characters))
             var bold = false, italic = false
             if let font = run[FontKey.self] {
-                let resolved = font.resolve(in: context)
-                bold = resolved.isBold
-                italic = resolved.isItalic
+                (bold, italic) = traits(of: font, in: context)
             }
             if run[StrikeKey.self] != nil { piece = "<s>\(piece)</s>"; formatted = true }
             if run[UnderlineKey.self] != nil { piece = "<u>\(piece)</u>"; formatted = true }
@@ -207,6 +212,23 @@ enum RichTextBridge {
 
     /// UIKit's archived NSAttributedString, as apps put it on the pasteboard and into the share sheet.
     static let archivedAttributedString = UTType("com.apple.uikit.attributedstring")
+
+    /// A drop's text, loading at once in all flavors `text(from:)` may read, while the drop is being handled.
+    static func begin(_ provider: NSItemProvider) -> NSItemProvider {
+        let begun = NSItemProvider()
+        let wanted = [UTType.html, archivedAttributedString, .flatRTFD, .rtfd, .rtf, .plainText, .url].compactMap(\.self)
+        for type in provider.registeredContentTypes where wanted.contains(where: type.conforms) {
+            let data = Pending<Data>()
+            _ = provider.loadDataRepresentation(for: type) { value, error in
+                data.finish(value.map { .success($0) } ?? .failure(error ?? CocoaError(.fileReadUnknown)))
+            }
+            begun.registerDataRepresentation(for: type, visibility: .ownProcess) { done in
+                Task { do { done(try await data.value(), nil) } catch { done(nil, error) } }
+                return nil
+            }
+        }
+        return begun
+    }
 
     /// Richest flavor first. A result that doesn't look like text lets the next flavor try.
     static func text(from provider: NSItemProvider) async -> AttributedString? {

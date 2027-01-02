@@ -46,7 +46,7 @@ struct DeviceNameSection: View {
         } header: {
             Text("Device Name")
         } footer: {
-            Text("This is how other devices see you.")
+            Text("This is how other devices see you.").sectionFooter()
         }
         .onAppear {
             name = engine.identity.customName ?? ""
@@ -77,7 +77,7 @@ struct FirstTabSection: View {
         Section {
             Toggle("Text Tab First", isOn: $textFirst)
         } footer: {
-            Text("The Text tab comes before Files and is open when BeamOver starts.")
+            Text("The Text tab comes before Files and is open when BeamOver starts.").sectionFooter()
         }
     }
 }
@@ -134,7 +134,7 @@ struct CopyReceivedSection: View {
         Section {
             Toggle("Copy Received Items", isOn: $autoCopy)
         } footer: {
-            Text("Everything you receive goes to the clipboard right away, also in the background.")
+            Text("Everything you receive goes to the clipboard right away, also in the background.").sectionFooter()
         }
     }
 }

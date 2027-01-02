@@ -105,15 +105,32 @@ final class MenuBarController: NSObject, NSWindowDelegate, NSDraggingDestination
         // Only `MenuBarPanel` sizes the window.
         host.sizingOptions = [.intrinsicContentSize]
         panel.host = host
-        let glass = NSGlassEffectView()
-        glass.cornerRadius = MenuBarPanel.cornerRadius
-        glass.contentView = host
-        panel.contentView = glass
-        glass.wantsLayer = true
-        glass.layer?.cornerRadius = MenuBarPanel.cornerRadius
-        glass.layer?.cornerCurve = .continuous
-        glass.layer?.masksToBounds = true
+        let surface = Self.surface(around: host)
+        panel.contentView = surface
         return panel
+    }
+
+    private static func surface(around host: NSView) -> NSView {
+        if #available(macOS 26.0, *) {
+            let glass = NSGlassEffectView()
+            glass.cornerRadius = MenuBarPanel.cornerRadius
+            glass.contentView = host
+            glass.wantsLayer = true
+            glass.layer?.cornerRadius = MenuBarPanel.cornerRadius
+            glass.layer?.cornerCurve = .continuous
+            glass.layer?.masksToBounds = true
+            return glass
+        }
+        // The material of the system's own menu bar windows then.
+        let material = NSVisualEffectView()
+        material.material = .popover
+        material.state = .active
+        // Unlike a layer's corners it also shapes the window's shadow and edge.
+        material.maskImage = .rounded(MenuBarPanel.cornerRadius)
+        host.frame = material.bounds
+        host.autoresizingMask = [.width, .height]
+        material.addSubview(host)
+        return material
     }
 
     /// A plain click outside closes the window; a press that becomes a drag keeps it open, so the file can
@@ -188,5 +205,19 @@ final class MenuBarController: NSObject, NSWindowDelegate, NSDraggingDestination
         draft.hint = drop.folderNotice
         open()
         return true
+    }
+}
+
+private extension NSImage {
+    /// A filled rectangle that stretches between its corners.
+    static func rounded(_ radius: CGFloat) -> NSImage {
+        let side = 2 * radius + 1
+        let image = NSImage(size: NSSize(width: side, height: side), flipped: false) { rect in
+            NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius).fill()
+            return true
+        }
+        image.capInsets = NSEdgeInsets(top: radius, left: radius, bottom: radius, right: radius)
+        image.resizingMode = .stretch
+        return image
     }
 }

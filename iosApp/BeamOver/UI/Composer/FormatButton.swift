@@ -37,7 +37,7 @@ struct FormatButton: View {
         if bare {
             button.buttonStyle(.plain)
         } else {
-            button.buttonStyle(.glass).buttonBorderShape(.circle).tint(active ? .accentColor : nil)
+            button.glassCircleButton().tint(active ? .accentColor : nil)
         }
     }
 }
@@ -48,3 +48,40 @@ extension View {
         frame(minWidth: 30, idealWidth: 42, maxWidth: 42, minHeight: 44).contentShape(.rect)
     }
 }
+
+#if os(iOS)
+/// Before iOS 26, where a `PasteButton` is an oval wider than the buttons beside it.
+struct RoundPasteButton: UIViewRepresentable {
+    let action: ([NSItemProvider]) -> Void
+
+    func makeCoordinator() -> Target { Target() }
+
+    func makeUIView(context: Context) -> UIPasteControl {
+        let configuration = UIPasteControl.Configuration()
+        configuration.displayMode = .iconOnly
+        configuration.cornerStyle = .capsule
+        configuration.baseBackgroundColor = UIColor(Color.prominentFill)
+        configuration.baseForegroundColor = .white
+        let control = UIPasteControl(configuration: configuration)
+        control.target = context.coordinator
+        // Where its symbol doesn't fit, the system shows an empty square.
+        control.maximumContentSizeCategory = .large
+        return control
+    }
+
+    func updateUIView(_ control: UIPasteControl, context: Context) { context.coordinator.action = action }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIPasteControl, context: Context) -> CGSize? { CGSize(width: 36, height: 36) }
+
+    final class Target: UIResponder {
+        var action: ([NSItemProvider]) -> Void = { _ in }
+
+        override init() {
+            super.init()
+            pasteConfiguration = UIPasteConfiguration(acceptableTypeIdentifiers: ComposerView.pasteTypes.map(\.identifier))
+        }
+
+        override func paste(itemProviders: [NSItemProvider]) { action(itemProviders) }
+    }
+}
+#endif

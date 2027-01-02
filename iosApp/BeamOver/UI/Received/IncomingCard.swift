@@ -65,9 +65,9 @@ struct IncomingCard: View {
             }
             if asking {
                 HStack(spacing: 10) {
-                    Button { onAnswer(.decline) } label: { Text("Decline").frame(maxWidth: .infinity).lineLimit(1).minimumScaleFactor(0.8) }
-                        .buttonStyle(.glass)
-                    Button { Feedback.notify(.start); onAnswer(.accept) } label: { Text("Accept").frame(maxWidth: .infinity).lineLimit(1).minimumScaleFactor(0.8) }
+                    Button { onAnswer(.decline) } label: { Text("Decline").frame(maxWidth: .infinity).lineLimit(1).minimumScaleFactor(0.8).evenLabel() }
+                        .glassButton()
+                    Button { Feedback.notify(.start); onAnswer(.accept) } label: { Text("Accept").frame(maxWidth: .infinity).lineLimit(1).minimumScaleFactor(0.8).evenLabel() }
                         .buttonStyle(.prominent)
                     if transfer.offersOnce || transfer.canBlock { moreAnswers }
                 }
@@ -102,7 +102,7 @@ struct IncomingCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tint.opacity(0.12), in: .rect(cornerRadius: 22))
+        .background(tint.opacity(0.12), in: .rect(cornerRadius: Corner.card))
         .meter(meter, follows: transfer.state)
         .animation(.snappy, value: transfer.state.phase)
     }
@@ -134,6 +134,6 @@ struct IncomingCard: View {
     private var cancelButton: some View {
         Button("Cancel", role: .destructive) { Feedback.notify(.cancelled); onCancel() }
             .font(.subheadline.weight(.semibold))
-            .buttonStyle(.glass)
+            .glassButton()
     }
 }

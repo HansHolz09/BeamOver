@@ -11,9 +11,9 @@ struct Notice: View {
             Image(systemName: symbol).font(.title2).foregroundStyle(.tint)
             Text(text).font(.subheadline)
             Spacer(minLength: 0)
-            if let action { Button(action, action: perform).buttonStyle(.glass) }
+            if let action { Button(action, action: perform).glassButton() }
         }
         .padding(16)
-        .background(Color.cardBackground, in: .rect(cornerRadius: 22))
+        .background(Color.cardBackground, in: .rect(cornerRadius: Corner.card))
     }
 }
